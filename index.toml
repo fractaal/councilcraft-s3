@@ -7365,6 +7365,10 @@ file = "global_packs/required_data/Aero Loot Bags/data/mob_loot_bags/loot_table/
 hash = "a71d42336322618cbffc563ae6ba2524147795eb36316b16cf3c45a127e943f4"
 
 [[files]]
+file = "global_packs/required_data/Aero Loot Bags/data/mob_loot_bags/loot_table/bags/summoning.json"
+hash = "de4293e96c1dfbde4a7d483b2c471ce3d9889a95f77843f9955bcab571ee704e"
+
+[[files]]
 file = "global_packs/required_data/Aero Loot Bags/data/mob_loot_bags/loot_table/bags/uncommon.json"
 hash = "5529b557ffe74daba7b0e78cea4c147d3553c1be105084997656f72d992daac4"
 
