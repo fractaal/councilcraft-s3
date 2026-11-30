@@ -10500,8 +10500,8 @@ hash = "ad797a4747adf0a547aff1f6bdb0c99d27b96324356fd0420fe9167e526d7185"
 metafile = true
 
 [[files]]
-file = "mods/fractals-peripherals-1.21.1-0.5.0.jar"
-hash = "c84f298ffd4123aaec6796ca8bafb1c223a70db2acd0274c826f803d2ccead73"
+file = "mods/fractals-peripherals-1.21.1-0.5.1.jar"
+hash = "755de95a4c77f4939e6d119d7ed2c5024b8973f80ee50caa8ebd848712493f5e"
 
 [[files]]
 file = "mods/fragmentum.pw.toml"
