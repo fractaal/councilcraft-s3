@@ -29,7 +29,7 @@ import org.slf4j.Logger;
  * Ocean monuments in a sky-island world, which has no ocean. The game puts a monument where the biome is deep ocean,
  * at a fixed height (y 39 to 61), full of water up to the world's sea level; here there is no ocean biome, the islands
  * are far above that height, and the sea level is the bottom of the world. So in a sky-island overworld the terrain
- * says where monuments go (SkyTerrain.MonumentSite: the deep open water of a few lake islands), and four things change:
+ * says where monuments go (SkyTerrain.LakeSite: the deep open water of a few lake islands), and four things change:
  *
  * 1. Where the game looks. It tries one chunk per cell of the monuments' placement grid, picked at random. In a cell
  *    with a monument lake it is given that lake's chunk instead (RandomSpreadStructurePlacementMixin), so /locate and
@@ -129,7 +129,7 @@ public final class LakeMonuments {
     public static Optional<Structure.GenerationStub> generationPoint(SkyTerrain terrain, Structure.GenerationContext ctx) {
         if (terrain != overworld) return Optional.empty();
         ChunkPos chunk = ctx.chunkPos();
-        SkyTerrain.MonumentSite site = terrain.monumentSiteAt(chunk.x, chunk.z);
+        SkyTerrain.LakeSite site = terrain.monumentSiteAt(chunk.x, chunk.z);
         if (site == null) return Optional.empty();
         int base = site.level() - SkyTerrain.MONUMENT_BELOW;
         return Optional.of(new Structure.GenerationStub(new BlockPos(chunk.getMinBlockX(), base, chunk.getMinBlockZ()), builder -> {

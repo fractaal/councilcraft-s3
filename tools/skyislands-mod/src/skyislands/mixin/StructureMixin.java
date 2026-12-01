@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import skyislands.LakeMonuments;
 import skyislands.SkyTerrain;
 import skyislands.StructureFootings;
+import skyislands.SunkenCities;
 
 /**
  * Keeps structures off rivers in sky-island worlds: a structure whose start lands within RIVER_MARGIN blocks of a
@@ -40,13 +41,25 @@ abstract class StructureMixin {
                 return;
             }
         }
+        // So is a Sunken City's (SunkenCities): Cataclysm looks for ocean at the bottom of the world, and builds at y 19.
+        if ((Object) this instanceof SunkenCities.City city) {
+            SkyTerrain t = SkyTerrain.of(ctx.randomState());
+            if (t != null) {
+                cir.setReturnValue(SunkenCities.generationPoint(t, ctx, city));
+                return;
+            }
+        }
         StructureFootings.enterSearch();
     }
 
-    /** An ocean monument's biome list reads as every biome; where one may stand is decided above and below (LakeMonuments). */
+    /**
+     * An ocean monument's and a Sunken City's biome lists read as every biome; where one may stand is decided above and
+     * below (LakeMonuments, SunkenCities). The game asks the structure in the registry, which for a city is the one
+     * Lithostitched wraps it in, with a copy of its list (SunkenCities.isCityList).
+     */
     @Inject(method = "biomes", at = @At("RETURN"), cancellable = true)
     private void skyislands$monumentBiomes(CallbackInfoReturnable<HolderSet<Biome>> cir) {
-        if ((Object) this instanceof OceanMonumentStructure) {
+        if ((Object) this instanceof OceanMonumentStructure || SunkenCities.isCityList(cir.getReturnValue())) {
             HolderSet<Biome> any = LakeMonuments.anyBiome();
             if (any != null) cir.setReturnValue(any);
         }
@@ -73,6 +86,7 @@ abstract class StructureMixin {
             // A monument's biome list reads as every biome (skyislands$monumentBiomes), so in a world without sky
             // islands the game's rule for where one stands is kept here.
             if ((Object) this instanceof OceanMonumentStructure && !LakeMonuments.inDeepOcean(ctx, p)) cir.setReturnValue(Optional.empty());
+            if ((Object) this instanceof SunkenCities.City && !SunkenCities.inGameRule(ctx, p)) cir.setReturnValue(Optional.empty());
             return;
         }
         if (t.nearRiver(p.getX(), p.getZ(), RIVER_MARGIN)) cir.setReturnValue(Optional.empty());

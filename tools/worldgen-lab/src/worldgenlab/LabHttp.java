@@ -636,6 +636,11 @@ final class LabHttp {
                 o.addProperty("cellX", (int) m[5]);
                 o.addProperty("cellZ", (int) m[6]);
                 o.addProperty("skipped", Double.isNaN(m[3]));
+                // A Sunken City is placed from this chunk's corner (SkyTerrain.citySite); a sea without one has a monument.
+                if (!Double.isNaN(m[7])) {
+                    o.addProperty("cityChunkX", (int) m[7]);
+                    o.addProperty("cityChunkZ", (int) m[8]);
+                }
                 seas.add(o);
             }
         }

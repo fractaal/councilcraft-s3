@@ -104,7 +104,7 @@ public final class SeaBiomes {
     private static final ThreadLocal<Object[]> COLUMNS = new ThreadLocal<>();
     private static final double[] NO_SEA = new double[0];
 
-    /** The ocean or beach biome at this quart if it is in a sea or on its shore (from a little under the ground up), else null. */
+    /** The ocean or beach biome at this quart if it is in a sea or on its shore (from a little under the ground up, SkyTerrain.seaAt), else null. */
     public static Holder<Biome> at(SkyTerrain terrain, Climate.Sampler sampler, int qx, int qy, int qz) {
         long chunk = (long) (qx >> 2) << 32 | (qz >> 2) & 0xFFFFFFFFL;
         Object[] c = COLUMNS.get();
@@ -116,7 +116,7 @@ public final class SeaBiomes {
             s = terrain.seaAt((qx << 2) + 2, (qz << 2) + 2);
             cols[i] = s = s == null ? NO_SEA : s;
         }
-        if (s == NO_SEA || (qy << 2) < s[1] - UNDER_BED) return null;
+        if (s == NO_SEA || (qy << 2) < s[3]) return null;
         return forSea(s, sampler, qx, qy, qz);
     }
 
