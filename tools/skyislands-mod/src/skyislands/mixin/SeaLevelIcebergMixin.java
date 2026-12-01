@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import skyislands.SeaBiomes;
 
 /**
- * The game's ocean rules measure from the world's sea level, which in a sky-island world is the bottom of the world:
+ * The game's ocean rules measure from a sea level far below a sea (the levels' constant 63, the generator's -64):
  * fish and squid spawn only within 13 blocks under it, glow squid 33 under, drowned 5 under, turtles on sand under
  * 4 above, and icebergs are placed at it. In a sea each of these gets the sea's own water level (SeaBiomes.seaLevelAt). One of five.
  */
