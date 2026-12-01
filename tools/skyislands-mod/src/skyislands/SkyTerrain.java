@@ -76,6 +76,7 @@ public final class SkyTerrain implements DensityFunction {
         this.basins = caches == null ? null : caches.basins;
         this.islands = caches == null ? null : caches.islands;
         this.seedMix = surface.noise() == null ? 0 : mix(Double.doubleToLongBits(surface.getValue(1234.5, 0, 6789.5)));
+        if (p.arch != null && p.arch.seaChance > 0) SeaBiomes.markConfigured();
     }
 
     @Override
@@ -198,9 +199,9 @@ public final class SkyTerrain implements DensityFunction {
     private record Island(double x, double z, double r, double cos, double sin, double sqrtAspect, double[] lobes,
                           double base, double dome, double hills, double bowlDepth, double bowlWidth, double rim,
                           double waterLevel, double terrace, double peak, double under, double edge, double ox, double oz,
-                          double reach, double coastReach, double cliff, double wild) {}
+                          double reach, double coastReach, double cliff, double wild, boolean sea) {}
 
-    private static final Island NO_ISLAND = new Island(0, 0, 0, 1, 0, 1, new double[0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    private static final Island NO_ISLAND = new Island(0, 0, 0, 1, 0, 1, new double[0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false);
 
     private static final int MAIN = 0, LEY = 1, PEPPER = 2;
 
@@ -384,9 +385,11 @@ public final class SkyTerrain implements DensityFunction {
             chance *= a.pepperChance / Math.max(1e-9, a.chance) * (0.25 + 1.5 * pepperRegion) * (0.25 + 2.5 * near);
             if (Double.isNaN(nearBase) || near <= 0.0) nearBase = Double.NaN;
         }
-        if (unit(h = mix(h)) >= chance) return NO_ISLAND;
+        // A sea (isSea) is there whatever this cell rolled, at the size the settings give every sea.
+        boolean sea = kind == MAIN && isSea(cellX, cellZ);
+        if (unit(h = mix(h)) >= chance && !sea) return NO_ISLAND;
         double u = unit(h = mix(h));
-        double r = pepper ? a.pepperMinRadius + (a.pepperMaxRadius - a.pepperMinRadius) * Math.pow(u, 2.2)
+        double r = sea ? a.seaRadius : pepper ? a.pepperMinRadius + (a.pepperMaxRadius - a.pepperMinRadius) * Math.pow(u, 2.2)
                 : leyKind ? a.leyMinRadius + (a.leyMaxRadius - a.leyMinRadius) * Math.pow(u, 1.6)
                 : (a.minRadius + (a.maxRadius - a.minRadius) * Math.pow(u, a.sizeSkew)) * (0.75 + 0.5 * sizeRegion);
         double angle = unit(h = mix(h)) * Math.PI;
@@ -422,9 +425,14 @@ public final class SkyTerrain implements DensityFunction {
         double sizeScale = Math.sqrt(r / (0.5 * (a.minRadius + a.maxRadius)));
         double dome = a.dome * (0.4 + 1.2 * unit(h = mix(h))) * sizeScale;
         double hills = a.hills * (0.25 + 2.2 * rugged * rugged * unit(h = mix(h))) * Math.min(1.0, r / 40.0);
-        boolean bowl = r >= a.bowlMinRadius && unit(h = mix(h)) < a.bowlChance * (0.3 + 1.4 * lakeRegion);
+        boolean bowl = r >= a.bowlMinRadius && unit(h = mix(h)) < a.bowlChance * (0.3 + 1.4 * lakeRegion) || sea;
         double bowlDepth = bowl ? a.bowlDepthMin + (a.bowlDepthMax - a.bowlDepthMin) * unit(h = mix(h)) : 0.0;
         double bowlWidth = a.bowlWidthMin + (a.bowlWidthMax - a.bowlWidthMin) * unit(h = mix(h));
+        // A sea is nearly all water: a strip of shore round a basin as deep as an ocean.
+        if (sea) {
+            bowlDepth = a.seaDepth;
+            bowlWidth = a.seaWidth;
+        }
         double rim = bowl ? a.rimMax * Math.pow(unit(h = mix(h)), 1.5) : 0.0;
         // Water sits a little under the lowest likely shore, so lakes stay inside their island most of the time.
         double waterLevel = bowl ? base + Math.floor(Math.min(a.waterline, 0.5 * dome + 0.6 * rim)) : Double.NaN;
@@ -437,6 +445,7 @@ public final class SkyTerrain implements DensityFunction {
         double cliff = bowl ? a.cliffRim * Math.pow(unit(h = mix(h)), 0.7) : 0.0;
         // Crags: the 3D detail noise on this island (overhangs, caves in cliff faces).
         double wild = unit(h = mix(h)) < a.wildChance * (0.2 + 1.6 * rugged) ? a.wildStrength * (0.5 + 0.5 * unit(h = mix(h))) : 0.0;
+        if (sea) wild = 0.0;
         // Tiers: each lobe at its own height (not on lake islands, whose water has one level).
         if (!bowl && unit(h = mix(h)) < a.tierChance * (0.3 + 1.4 * rugged)) {
             for (int k = 1; k < lobes.length / 4; k++) lobes[4 * k + 3] = Math.rint((2.0 * unit(h = mix(h)) - 1.0) * a.tierMax);
@@ -444,7 +453,7 @@ public final class SkyTerrain implements DensityFunction {
         double under = (pepper ? a.pepperUnderside : a.underside) * (0.7 + 0.6 * unit(h = mix(h)));
         double edge = Math.max(3.0, a.edgeThickness * (0.6 + 0.8 * unit(h = mix(h))) * sizeScale);
         return new Island(cx, cz, r, Math.cos(angle), Math.sin(angle), sqrtAspect, lobes, base, dome, hills, bowlDepth,
-                bowlWidth, rim, waterLevel, terrace, peak, under, edge, ox, oz, reach, coastReach, cliff, wild);
+                bowlWidth, rim, waterLevel, terrace, peak, under, edge, ox, oz, reach, coastReach, cliff, wild, sea);
     }
 
     private void fillArchipelago(Column c) {
@@ -1819,6 +1828,88 @@ public final class SkyTerrain implements DensityFunction {
         return t * t * (3.0 - 2.0 * t);
     }
 
+    // ---- Seas --------------------------------------------------------------------------------------------------
+
+    /**
+     * A sea is a lake island made as big as islands get, with a basin as wide and deep as an ocean's: a floating sea
+     * with a strip of shore round it. One main-island cell in every 1 / seaChance is a sea, from a hash of its own, so
+     * no other island's genes change; the islets, rivers and land bridges next to it follow its new shape. Its water
+     * reports an ocean biome (skyislands.SeaBiomes), so the game's ocean life and structures come with it.
+     */
+    private boolean isSea(int cellX, int cellZ) {
+        Arch a = p.arch;
+        if (a.seaChance <= 0 || a.seaSkip.contains(Arch.cellKey(cellX, cellZ))) return false;
+        return unit(mix(seedMix ^ cellX * 0x9E3779B97F4A7C15L ^ cellZ * 0xC2B2AE3D27D4EB4FL ^ 0x5EA15EA15EA15EA1L)) < a.seaChance;
+    }
+
+    /** True if this world's terrain has seas. */
+    public boolean hasSeas() {
+        return p.arch != null && p.arch.seaChance > 0 && islands != null;
+    }
+
+    private static final Island[] NO_ISLANDS = new Island[0];
+    /** The seas that can reach the chunk a thread asked about last: biomes are asked for a chunk at a time. */
+    private static final ThreadLocal<Object[]> SEAS_NEAR = new ThreadLocal<>();
+
+    private Island[] seasNear(int x, int z) {
+        long chunk = Arch.cellKey(x >> 4, z >> 4);
+        Object[] last = SEAS_NEAR.get();
+        if (last != null && last[0] == this && (Long) last[1] == chunk) return (Island[]) last[2];
+        Arch a = p.arch;
+        int x0 = x & ~15, z0 = z & ~15;
+        java.util.List<Island> out = null;
+        for (int cx = (int) Math.floor(x0 / a.cell) - a.search; cx <= (int) Math.floor((x0 + 15) / a.cell) + a.search; cx++) {
+            for (int cz = (int) Math.floor(z0 / a.cell) - a.search; cz <= (int) Math.floor((z0 + 15) / a.cell) + a.search; cz++) {
+                if (!isSea(cx, cz)) continue;
+                Island is = mainIsland(cx, cz);
+                if (!reaches(is, x0, z0, x0 + 15, z0 + 15, a.sharedRoom())) continue;
+                if (out == null) out = new java.util.ArrayList<>();
+                out.add(is);
+            }
+        }
+        Island[] seas = out == null ? NO_ISLANDS : out.toArray(NO_ISLANDS);
+        SEAS_NEAR.set(new Object[]{this, chunk, seas});
+        return seas;
+    }
+
+    /** The sea whose water area (x, z) is in, as {its water level, the height of its bed there}, or null. */
+    public double[] seaAt(int x, int z) {
+        if (!hasSeas()) return null;
+        Island[] seas = seasNear(x, z);
+        if (seas.length == 0) return null;
+        double[] sw = sharedWarp(x, z);
+        for (Island sea : seas) {
+            Column t = new Column(this, x, z);
+            t.bare = true;
+            t.sharedWarp = sw;
+            addIsland(t, sea, x, z);
+            if (t.count > 0 && !Double.isNaN(t.basinLevel[0])) return new double[]{sea.waterLevel, t.top[0] / B};
+        }
+        return null;
+    }
+
+    /**
+     * For tools: the seas whose island cell is in the area, as {x, z, radius, water level, depth, cell x, cell z}, and
+     * with `skipped` the cells the settings' skip list holds back as well, with a water level of NaN.
+     */
+    public java.util.List<double[]> seasIn(int x0, int z0, int x1, int z1, boolean skipped) {
+        java.util.List<double[]> out = new java.util.ArrayList<>();
+        Arch a = p.arch;
+        if (a == null || a.seaChance <= 0 || islands == null) return out;
+        int c = (int) a.cell;
+        for (int cx = Math.floorDiv(x0, c); cx <= Math.floorDiv(x1, c); cx++) {
+            for (int cz = Math.floorDiv(z0, c); cz <= Math.floorDiv(z1, c); cz++) {
+                if (isSea(cx, cz)) {
+                    Island is = mainIsland(cx, cz);
+                    out.add(new double[]{is.x, is.z, is.r, is.waterLevel, is.bowlDepth, cx, cz});
+                } else if (skipped && a.seaSkip.contains(Arch.cellKey(cx, cz))) {
+                    out.add(new double[]{(cx + 0.5) * c, (cz + 0.5) * c, a.seaRadius, Double.NaN, a.seaDepth, cx, cz});
+                }
+            }
+        }
+        return out;
+    }
+
     // ---- Monument lakes ----------------------------------------------------------------------------------------
 
     /**
@@ -1893,7 +1984,8 @@ public final class SkyTerrain implements DensityFunction {
     /** The island's monument, or null: it has to be a lake island that rolled one and has deep enough water with room for it. */
     private MonumentSite monumentSite(Island is) {
         if (is == NO_ISLAND || !(is.bowlDepth > 0)) return null;
-        if (monumentRoll(is) >= p.arch.monumentChance) return null;
+        // A sea always has one, as an ocean would; other lakes roll for it.
+        if (!is.sea && monumentRoll(is) >= p.arch.monumentChance) return null;
         MonumentSite s = monumentRoom(is);
         return s != NO_SITE && s.depth >= p.arch.monumentMinDepth ? s : null;
     }
@@ -2601,6 +2693,8 @@ public final class SkyTerrain implements DensityFunction {
                 riverMeanderWavelength, riverMaxCut;
         final double chainChance, chainDistrict, chainMaxLength, chainMaxGap, chainMaxDrop;
         final double monumentChance, monumentMinDepth;
+        final double seaChance, seaRadius, seaDepth, seaWidth;
+        final java.util.Set<Long> seaSkip = new java.util.HashSet<>();
         final double landBridgeChance, landBridgeSecond, landBridgeMaxGap;
         final double leyScale, leySpacing, leyPull, leyPullPepper, leyBand, leyPepperBand, leyOff, leyAlign, leyStretch, lineHeightSpread, leyGaps;
         final double leyCell, leyChance, leyMinRadius, leyMaxRadius;
@@ -2695,6 +2789,17 @@ public final class SkyTerrain implements DensityFunction {
             monumentChance = Params.num(mon, "chance", 0.17);
             monumentMinDepth = Params.num(mon, "minDepth", 20.0);
             // Lake chains: links between neighbouring lake islands; off unless the settings have a "chains" object (and rivers).
+            // Seas (isSea); off unless the settings have a "seas" object. "skip" lists island cells, as [x, z] pairs,
+            // that never get one: in a world that already has land, the cells whose sea would change terrain next to
+            // chunks that exist (tools/tests/sea_sites.py works them out).
+            JsonObject sea = o.has("seas") ? o.getAsJsonObject("seas") : null;
+            seaChance = sea == null ? 0 : Params.num(sea, "chance", 0.004);
+            seaRadius = Params.num(sea, "radius", maxRadius * 1.25);
+            seaDepth = Params.num(sea, "depth", 40);
+            seaWidth = Params.num(sea, "width", 0.9);
+            if (sea != null && sea.has("skip")) {
+                for (JsonElement e : sea.getAsJsonArray("skip")) seaSkip.add(cellKey(e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsInt()));
+            }
             JsonObject chn = o.has("chains") ? o.getAsJsonObject("chains") : null;
             chainChance = chn == null || rv == null ? 0 : Params.num(chn, "chance", 0.8);
             chainDistrict = Params.num(chn, "district", 0.4);
@@ -2726,13 +2831,13 @@ public final class SkyTerrain implements DensityFunction {
             // biggest island's reach (lobes reach 1.6 r out, main islands grow up to 1.25x in big regions), plus the
             // shared warp. The ley pull moves ley islands and islets up to one of their own cells, so those add a cell.
             double mainShape = 1.6 * Math.sqrt(1.0 + elongation);
-            search = (int) Math.ceil((reach(maxRadius * 1.25, mainShape, 1.0) + sharedRoom()) / cell);
+            search = (int) Math.ceil((reach(Math.max(maxRadius * 1.25, seaRadius), mainShape, 1.0) + sharedRoom()) / cell);
             double pullRoom = leySpacing > 0 ? 1.0 : 0.0;
             double leyShape = 1.6 * Math.sqrt((1.0 + elongation) * (1.0 + leyStretch));
             leySearch = (int) Math.ceil((reach(leyMaxRadius, leyShape, 1.0) + sharedRoom()) / leyCell + pullRoom);
             pepperSearch = (int) Math.ceil((reach(pepperMaxRadius, mainShape, 1.0) + sharedRoom()) / pepperCell + pullRoom);
             // The islet coast query looks further: as far as the clustering band reaches.
-            coastSearch = (int) Math.ceil((reach(maxRadius * 1.25, mainShape, coastBand()) + sharedRoom()) / cell);
+            coastSearch = (int) Math.ceil((reach(Math.max(maxRadius * 1.25, seaRadius), mainShape, coastBand()) + sharedRoom()) / cell);
             leyCoastSearch = (int) Math.ceil((reach(leyMaxRadius, leyShape, coastBand()) + sharedRoom()) / leyCell + pullRoom);
         }
 
@@ -2756,6 +2861,10 @@ public final class SkyTerrain implements DensityFunction {
         /** The farthest the shared warp can move a point. */
         double sharedRoom() {
             return Math.sqrt(2.0) * NOISE_MAX * sharedWarp;
+        }
+
+        static long cellKey(int cellX, int cellZ) {
+            return (long) cellX << 32 | cellZ & 0xFFFFFFFFL;
         }
     }
 }

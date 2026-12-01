@@ -29,6 +29,9 @@ public final class SkyBiomes implements BiomeResolver {
     private final int[] line = new int[16];
     @SuppressWarnings("unchecked")
     private final Holder<Biome>[] sky = new Holder[16];
+    /** Per column: the sea there as {water level, bed} (SkyTerrain.seaAt), NO_SEA if none, null until asked. */
+    private final double[][] sea = new double[16][];
+    private static final double[] NO_SEA = new double[0];
 
     public SkyBiomes(BiomeResolver inner, SkyTerrain terrain) {
         this.inner = inner;
@@ -48,6 +51,16 @@ public final class SkyBiomes implements BiomeResolver {
             }
         }
         int i = (qx & 3) << 2 | (qz & 3);
+        // In a sea, from a little under its bed up through the sky, the biome is an ocean (SeaBiomes).
+        double[] s = sea[i];
+        if (s == null) {
+            s = terrain.seaAt((qx << 2) + 2, (qz << 2) + 2);
+            sea[i] = s = s == null ? NO_SEA : s;
+        }
+        if (s != NO_SEA && (qy << 2) >= s[1] - SeaBiomes.UNDER_BED) {
+            Holder<Biome> ocean = SeaBiomes.ocean(sampler, qx, qy, qz, s[0] - s[1]);
+            if (ocean != null) return ocean;
+        }
         if (qy < line[i]) {
             FastGen.BIOMES_EXACT.incrementAndGet();
             return inner.getNoiseBiome(qx, qy, qz, sampler);

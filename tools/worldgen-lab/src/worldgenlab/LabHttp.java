@@ -121,6 +121,7 @@ final class LabHttp {
                 case "/api/beard" -> beard(ex, q);
                 case "/api/waterwalls" -> waterwalls(ex, q);
                 case "/api/monuments" -> monuments(ex, q);
+                case "/api/seas" -> seas(ex, q);
                 default -> serveFile(ex, path);
             }
         } catch (Exception e) {
@@ -615,6 +616,32 @@ final class LabHttp {
     /** The sky-island settings the template (the world's datapack) was generated with. */
     private static JsonObject templateSettings() {
         return template.getAsJsonObject("noise_router").getAsJsonObject("fluid_level_floodedness").getAsJsonObject("settings");
+    }
+
+    /** The seas in an area (SkyTerrain.seasIn), and with skipped=1 the cells the settings' skip list holds back. */
+    private static void seas(HttpExchange ex, Map<String, String> q) throws IOException {
+        int x0 = Integer.parseInt(q.get("x0")), z0 = Integer.parseInt(q.get("z0"));
+        int x1 = Integer.parseInt(q.get("x1")), z1 = Integer.parseInt(q.get("z1"));
+        skyislands.SkyTerrain t = world.terrain();
+        JsonObject r = new JsonObject();
+        com.google.gson.JsonArray seas = new com.google.gson.JsonArray();
+        if (t != null) {
+            for (double[] m : t.seasIn(x0, z0, x1, z1, "1".equals(q.get("skipped")))) {
+                JsonObject o = new JsonObject();
+                o.addProperty("x", (int) m[0]);
+                o.addProperty("z", (int) m[1]);
+                o.addProperty("radius", Math.round(m[2]));
+                if (!Double.isNaN(m[3])) o.addProperty("level", (int) m[3]);
+                o.addProperty("depth", Math.round(m[4]));
+                o.addProperty("cellX", (int) m[5]);
+                o.addProperty("cellZ", (int) m[6]);
+                o.addProperty("skipped", Double.isNaN(m[3]));
+                seas.add(o);
+            }
+        }
+        r.addProperty("seed", world.seed);
+        r.add("seas", seas);
+        json(ex, 200, r);
     }
 
     /**
