@@ -1873,14 +1873,15 @@ public final class SkyTerrain implements DensityFunction {
     }
 
     /**
-     * Shore: the sea island's own land at most this high over the water reports beach (SeaBiomes). The game's turtles
-     * spawn on sand under 4 above the sea level, so its beaches reach that high.
+     * Shore: the sea island's own bank (within lakeBank blocks of its water, where the terrain keeps land just above the
+     * water) reports beach (SeaBiomes) where it is at most this high over the water. The game's turtles spawn on sand
+     * under 4 above the sea level, so its beaches reach that high.
      */
     public static final double BEACH_RISE = 4.0;
 
     /**
      * The sea at (x, z), as {its water level, the height of the bed or ground there, 1 if this is its shore else 0}:
-     * in its water area, or on its island's land no more than BEACH_RISE over the water. Null anywhere else.
+     * in its water area, or on its bank no more than BEACH_RISE over the water. Null anywhere else.
      */
     public double[] seaAt(int x, int z) {
         if (!hasSeas()) return null;
@@ -1895,9 +1896,17 @@ public final class SkyTerrain implements DensityFunction {
             if (t.count == 0) continue;
             double top = t.top[0] / B;
             if (!Double.isNaN(t.basinLevel[0])) return new double[]{sea.waterLevel, top, 0};
-            if (top <= sea.waterLevel + BEACH_RISE) return new double[]{sea.waterLevel, top, 1};
+            if (top <= sea.waterLevel + BEACH_RISE && onBank(sea, x, z, sw)) return new double[]{sea.waterLevel, top, 1};
         }
         return null;
+    }
+
+    /** True if (x, z) is within lakeBank blocks outside the sea's water area (the bank addIsland shapes). */
+    private boolean onBank(Island sea, int x, int z, double[] sw) {
+        double rn = shapeRn(sea, x, z, sw, new double[1]);
+        if (rn >= 1.0) return false;
+        double inside = lakeInside(sea, x, z, 1.0 - rn);
+        return lakeOutside(sea, x, z, rn, inside) <= p.arch.lakeBank;
     }
 
     /**

@@ -57,24 +57,66 @@ public final class SeaBiomes {
     }
 
     private static int band(Climate.Sampler sampler, int qx, int qy, int qz) {
-        float t = Climate.unquantizeCoord(sampler.sample(qx, qy, qz).temperature());
+        double t = sampler.temperature().compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(qx << 2, qy << 2, qz << 2));
         int band = 0;
         while (band < TEMPERATURE_TOPS.length && t >= TEMPERATURE_TOPS[band]) band++;
         return band;
     }
 
     private static volatile boolean configured;
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
     /** Called when a sky-island terrain with seas is built from its settings. */
     static void markConfigured() { configured = true; }
 
-    /** True once any terrain in this game has seas. */
-    public static boolean configured() { return configured; }
+    /** A biome source that can report seas: Lithostitched's injector source (skyislands.mixin.SeaBiomeSourceMixin). */
+    public interface Source {
+        void skyislands$seas(SkyTerrain terrain);
+    }
 
-    /** The ocean biome at this quart if it is in a sea (from a little under its bed up), else null. */
+    /**
+     * Gives the overworld's biome source its terrain, when the generator's state is made (ChunkGeneratorMixin):
+     * before the level starts its stronghold searches, which ask the source. Says in the log whether seas report
+     * ocean, and why not.
+     */
+    public static void attach(net.minecraft.world.level.chunk.ChunkGenerator generator, net.minecraft.world.level.levelgen.RandomState state) {
+        if (!configured) return;
+        SkyTerrain terrain = SkyTerrain.of(state);
+        if (terrain == null || !terrain.hasSeas()) return;
+        net.minecraft.world.level.biome.BiomeSource source = generator.getBiomeSource();
+        if (!(source instanceof Source s)) {
+            // Another dimension that reuses the overworld's terrain (Excessive Utilities' quantum quarry) has a plain
+            // biome source; only the overworld's is Lithostitched's.
+            LOG.info("[skyislands] No seas in a generator whose biome source is {} (only Lithostitched's injector source gets them).", source.getClass().getName());
+            return;
+        }
+        java.util.List<Holder<Biome>> missing = new java.util.ArrayList<>();
+        for (Holder<Biome> b : all()) if (!source.possibleBiomes().contains(b)) missing.add(b);
+        if (!missing.isEmpty()) {
+            LOG.error("[skyislands] Seas stay land: the overworld's biome source can't pick {}, so their features and structures would be missing.", missing);
+            return;
+        }
+        s.skyislands$seas(terrain);
+        LOG.info("[skyislands] Seas report ocean biomes, with beaches on their shores.");
+    }
+
+    /** The quart columns of the chunk a thread asked about last: a chunk's biomes are filled a chunk at a time. */
+    private static final ThreadLocal<Object[]> COLUMNS = new ThreadLocal<>();
+    private static final double[] NO_SEA = new double[0];
+
+    /** The ocean or beach biome at this quart if it is in a sea or on its shore (from a little under the ground up), else null. */
     public static Holder<Biome> at(SkyTerrain terrain, Climate.Sampler sampler, int qx, int qy, int qz) {
-        double[] s = terrain.seaAt((qx << 2) + 2, (qz << 2) + 2);
-        if (s == null || (qy << 2) < s[1] - UNDER_BED) return null;
+        long chunk = (long) (qx >> 2) << 32 | (qz >> 2) & 0xFFFFFFFFL;
+        Object[] c = COLUMNS.get();
+        if (c == null || c[0] != terrain || (Long) c[1] != chunk) COLUMNS.set(c = new Object[]{terrain, chunk, new double[16][]});
+        double[][] cols = (double[][]) c[2];
+        int i = (qx & 3) << 2 | (qz & 3);
+        double[] s = cols[i];
+        if (s == null) {
+            s = terrain.seaAt((qx << 2) + 2, (qz << 2) + 2);
+            cols[i] = s = s == null ? NO_SEA : s;
+        }
+        if (s == NO_SEA || (qy << 2) < s[1] - UNDER_BED) return null;
         return forSea(s, sampler, qx, qy, qz);
     }
 

@@ -21,6 +21,14 @@ import skyislands.StructureFootings;
  */
 @Mixin(ChunkGenerator.class)
 abstract class ChunkGeneratorMixin {
+    /** The overworld's seas report ocean from its biome source (skyislands.SeaBiomes.attach). */
+    @org.spongepowered.asm.mixin.injection.Inject(method = "createState", at = @At("HEAD"))
+    private void skyislands$seas(net.minecraft.core.HolderLookup<net.minecraft.world.level.levelgen.structure.StructureSet> sets,
+                                 net.minecraft.world.level.levelgen.RandomState state, long seed,
+                                 org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.level.chunk.ChunkGeneratorStructureState> cir) {
+        skyislands.SeaBiomes.attach((ChunkGenerator) (Object) this, state);
+    }
+
     /**
      * In sky-island worlds a structure is also handed to the chunks that hold only the rim of the land built around it
      * (StructureFootings.referenceBox).
