@@ -133,6 +133,31 @@ public final class SeaBiomes {
         return sea == null ? fallback : (int) sea[0];
     }
 
+    /**
+     * The same for structure placement, which has the generator's random state but no level: in a sea, its water
+     * level; on its shore too; anywhere else `fallback`.
+     */
+    public static int seaLevelAt(net.minecraft.world.level.levelgen.RandomState state, int x, int z, int fallback) {
+        double[] sea = seaAt(state, x, z);
+        return sea == null ? fallback : (int) sea[0];
+    }
+
+    /**
+     * The fluid picker for the game's one-column height questions at (x, z) (NoiseBasedChunkGeneratorMixin): in a sea's
+     * water, the terrain's own, which fills the sea as the noise fill does; anywhere else `fallback`, unchanged.
+     */
+    public static net.minecraft.world.level.levelgen.Aquifer.FluidPicker seaColumnPicker(net.minecraft.world.level.levelgen.RandomState state, int x, int z,
+                                                                                        net.minecraft.world.level.levelgen.Aquifer.FluidPicker fallback) {
+        SkyTerrain terrain = SkyTerrain.of(state);
+        return terrain != null && terrain.inSeaWater(x, z) ? terrain.fluidPicker(fallback) : fallback;
+    }
+
+    /** SkyTerrain.seaAt for the terrain of a generator's random state; null where there's no sky-island terrain or no sea. */
+    public static double[] seaAt(net.minecraft.world.level.levelgen.RandomState state, int x, int z) {
+        SkyTerrain terrain = SkyTerrain.of(state);
+        return terrain == null ? null : terrain.seaAt(x, z);
+    }
+
     /** Every ocean biome a sea can report, for the biome source's list of possible biomes. */
     public static java.util.List<Holder<Biome>> all() {
         Holder<Biome>[][] h = holders();

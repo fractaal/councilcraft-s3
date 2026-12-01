@@ -122,6 +122,11 @@ final class LabHttp {
                 case "/api/waterwalls" -> waterwalls(ex, q);
                 case "/api/monuments" -> monuments(ex, q);
                 case "/api/seas" -> seas(ex, q);
+                case "/api/biome" -> biome(ex, q);
+                case "/api/seastructures" -> seaStructures(ex, q);
+                case "/api/seaspawns" -> seaSpawns(ex, q);
+                case "/api/blocks" -> blocks(ex, q);
+                case "/api/trystructure" -> tryStructure(ex, q);
                 default -> serveFile(ex, path);
             }
         } catch (Exception e) {
@@ -619,6 +624,334 @@ final class LabHttp {
     }
 
     /** The seas in an area (SkyTerrain.seasIn), and with skipped=1 the cells the settings' skip list holds back. */
+    /**
+     * What the game holds for one biome once every mod has changed it: its mob spawns by category and its features by
+     * step (after NeoForge's biome modifiers, including mods that add spawns in code), and the structures whose biome
+     * list names it, each with its structure sets. Answers "what can a sea bring" from the running game, not the data files.
+     */
+    private static void biome(HttpExchange ex, Map<String, String> q) throws IOException {
+        var reg = server.registryAccess();
+        var biomes = reg.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var holder = biomes.getHolder(net.minecraft.resources.ResourceLocation.parse(q.get("id"))).orElseThrow();
+        var b = holder.value();
+        JsonObject r = new JsonObject();
+        r.addProperty("id", q.get("id"));
+        JsonObject spawns = new JsonObject();
+        for (var cat : net.minecraft.world.entity.MobCategory.values()) {
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            for (var s : b.getMobSettings().getMobs(cat).unwrap()) {
+                a.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(s.type) + " " + s.getWeight().asInt() + " " + s.minCount + "-" + s.maxCount);
+            }
+            if (!a.isEmpty()) spawns.add(cat.getName(), a);
+        }
+        r.add("spawns", spawns);
+        com.google.gson.JsonArray steps = new com.google.gson.JsonArray();
+        for (var set : b.getGenerationSettings().features()) {
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            for (var f : set) a.add(f.unwrapKey().map(k -> k.location().toString()).orElse("(inline)"));
+            steps.add(a);
+        }
+        r.add("features", steps);
+        JsonObject structures = new JsonObject();
+        var sets = reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+        for (var e : reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).entrySet()) {
+            if (!e.getValue().biomes().contains(holder)) continue;
+            com.google.gson.JsonArray in = new com.google.gson.JsonArray();
+            for (var s : sets.entrySet())
+                for (var entry : s.getValue().structures())
+                    if (entry.structure().value() == e.getValue()) in.add(s.getKey().location().toString());
+            structures.add(e.getKey().location().toString(), in);
+        }
+        r.add("structures", structures);
+        json(ex, 200, r);
+    }
+
+    /**
+     * Which structures the seas in an area get, and where in the sea they stand, without generating a chunk. For every
+     * structure set that can reach a sea biome, each grid chunk whose middle is in a sea's water or on its beach gets
+     * the game's own pick (ChunkGenerator.tryGenerateStructure: the set's structures in weighted random order from the
+     * chunk's large-feature seed, the first whose Structure.generate gives a valid start) after the placement's own
+     * isStructureChunk (frequency, exclusion zones). Each answer gives the start's height span against the sea's water
+     * level and bed there, and the structures tried first that refused the spot.
+     */
+    /** Structures whose first exception in seaStructures has been logged with its stack trace. */
+    private static final java.util.Set<String> THREW = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void seaStructures(HttpExchange ex, Map<String, String> q) throws IOException {
+        int x0 = Integer.parseInt(q.get("x0")), z0 = Integer.parseInt(q.get("z0"));
+        int x1 = Integer.parseInt(q.get("x1")), z1 = Integer.parseInt(q.get("z1"));
+        ServerLevel level = server.overworld();
+        var gen = level.getChunkSource().getGenerator();
+        var state = level.getChunkSource().getGeneratorState();
+        var rs = level.getChunkSource().randomState();
+        skyislands.SkyTerrain t = skyislands.SkyTerrain.of(rs);
+        var reg = server.registryAccess();
+        var biomes = reg.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        List<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> seaBiomes = new ArrayList<>();
+        for (String b : new String[]{"ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "lukewarm_ocean", "deep_lukewarm_ocean",
+                "warm_ocean", "frozen_ocean", "deep_frozen_ocean", "beach", "snowy_beach"})
+            seaBiomes.add(biomes.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, net.minecraft.resources.ResourceLocation.withDefaultNamespace(b))));
+        String only = q.get("sets");
+        List<double[]> seas = t == null ? List.of() : t.seasIn(x0, z0, x1, z1, false);
+        List<CompletableFuture<JsonObject>> jobs = new ArrayList<>();
+        for (var setHolder : state.possibleStructureSets()) {
+            var set = setHolder.value();
+            String setId = setHolder.unwrapKey().map(k -> k.location().toString()).orElse("?");
+            if (only != null && !java.util.Arrays.asList(only.split(",")).contains(setId)) continue;
+            if (!(set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement rsp)) continue;
+            boolean reachesSea = set.structures().stream().anyMatch(e -> seaBiomes.stream().anyMatch(e.structure().value().biomes()::contains));
+            if (!reachesSea) continue;
+            int spacing = rsp.spacing();
+            java.util.Set<Long> cells = new java.util.HashSet<>();
+            for (double[] sea : seas) {
+                int cx0 = ((int) (sea[0] - sea[2] - 16)) >> 4, cx1 = ((int) (sea[0] + sea[2] + 16)) >> 4;
+                int cz0 = ((int) (sea[1] - sea[2] - 16)) >> 4, cz1 = ((int) (sea[1] + sea[2] + 16)) >> 4;
+                for (int gx = Math.floorDiv(cx0, spacing); gx <= Math.floorDiv(cx1, spacing); gx++)
+                    for (int gz = Math.floorDiv(cz0, spacing); gz <= Math.floorDiv(cz1, spacing); gz++) {
+                        if (!cells.add(ChunkPos.asLong(gx, gz))) continue;
+                        ChunkPos p = rsp.getPotentialStructureChunk(state.getLevelSeed(), gx * spacing, gz * spacing);
+                        double[] here = t.seaAt(p.getMiddleBlockX(), p.getMiddleBlockZ());
+                        if (here == null) continue;
+                        jobs.add(CompletableFuture.supplyAsync(() -> {
+                            JsonObject o = new JsonObject();
+                            o.addProperty("set", setId);
+                            o.addProperty("cx", p.x);
+                            o.addProperty("cz", p.z);
+                            o.addProperty("water", (int) here[0]);
+                            o.addProperty("bed", (int) Math.floor(here[1]));
+                            o.addProperty("shore", here[2] > 0);
+                            var sampler = rs.sampler();
+                            o.addProperty("biome", gen.getBiomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(p.getMiddleBlockX()),
+                                    net.minecraft.core.QuartPos.fromBlock((int) Math.floor(here[1]) + 1), net.minecraft.core.QuartPos.fromBlock(p.getMiddleBlockZ()), sampler)
+                                    .unwrapKey().map(k -> k.location().toString()).orElse("?"));
+                            if (!set.placement().isStructureChunk(state, p.x, p.z)) {
+                                o.addProperty("placement", "refused (frequency or exclusion zone)");
+                                return o;
+                            }
+                            List<net.minecraft.world.level.levelgen.structure.StructureSet.StructureSelectionEntry> left = new ArrayList<>(set.structures());
+                            var random = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0L));
+                            random.setLargeFeatureSeed(state.getLevelSeed(), p.x, p.z);
+                            int total = left.stream().mapToInt(e -> e.weight()).sum();
+                            com.google.gson.JsonArray refused = new com.google.gson.JsonArray();
+                            while (!left.isEmpty()) {
+                                var e = left.get(0);
+                                if (left.size() > 1) {
+                                    int j = random.nextInt(total);
+                                    for (var c : left) { j -= c.weight(); if (j < 0) { e = c; break; } }
+                                }
+                                var structure = e.structure().value();
+                                String sid = e.structure().unwrapKey().map(k -> k.location().toString()).orElse("?");
+                                net.minecraft.world.level.levelgen.structure.StructureStart start;
+                                try {
+                                    start = structure.generate(reg, gen, gen.getBiomeSource(), rs, level.getStructureManager(), state.getLevelSeed(), p, 0, level, structure.biomes()::contains);
+                                } catch (Exception err) {
+                                    refused.add(sid + " threw " + err);
+                                    if (THREW.add(sid)) WorldgenLab.LOG.warn("seastructures: {} threw at chunk {} {}", sid, p.x, p.z, err);
+                                    start = null;
+                                }
+                                if (start != null && start.isValid()) {
+                                    var bb = start.getBoundingBox();
+                                    o.addProperty("structure", sid);
+                                    o.addProperty("minY", bb.minY());
+                                    o.addProperty("maxY", bb.maxY());
+                                    o.addProperty("x", bb.getCenter().getX());
+                                    o.addProperty("z", bb.getCenter().getZ());
+                                    o.addProperty("size", bb.getXSpan() + "x" + bb.getYSpan() + "x" + bb.getZSpan());
+                                    break;
+                                }
+                                if (start != null) refused.add(sid);
+                                total -= e.weight();
+                                left.remove(e);
+                            }
+                            o.add("refused", refused);
+                            return o;
+                        }, genPool));
+                    }
+            }
+        }
+        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+        for (var j : jobs) out.add(j.join());
+        JsonObject r = new JsonObject();
+        r.addProperty("seas", seas.size());
+        r.add("tries", out);
+        json(ex, 200, r);
+    }
+
+    /**
+     * Which of the biome's mobs could spawn naturally in the loaded chunks of a sea, by the natural spawner's own checks
+     * at sample spots every 3 blocks across and every 2 blocks up from the bed to 3 over the water: the mob's placement
+     * type, its spawn rule (with NeoForge's spawn-placement event), room for its hitbox, and the mob's own
+     * checkSpawnRules and checkSpawnObstruction. Counts spots per mob; rates aren't measured.
+     */
+    private static void seaSpawns(HttpExchange ex, Map<String, String> q) throws IOException {
+        int cx = Integer.parseInt(q.get("x")), cz = Integer.parseInt(q.get("z")), rad = Integer.parseInt(q.getOrDefault("r", "64"));
+        JsonObject r = server.submit(() -> {
+            ServerLevel level = server.overworld();
+            skyislands.SkyTerrain t = skyislands.SkyTerrain.of(level.getChunkSource().randomState());
+            Map<String, int[]> counts = new java.util.TreeMap<>();
+            Map<String, List<String>> failed = new java.util.TreeMap<>();
+            var random = net.minecraft.util.RandomSource.create(1);
+            int spots = 0;
+            for (int x = cx - rad; x <= cx + rad; x += 3)
+                for (int z = cz - rad; z <= cz + rad; z += 3) {
+                    if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                    double[] sea = t == null ? null : t.seaAt(x, z);
+                    if (sea == null) continue;
+                    for (int y = (int) Math.floor(sea[1]); y <= sea[0] + 3; y += 2) {
+                        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
+                        spots++;
+                        var biome = level.getBiome(pos);
+                        for (var cat : net.minecraft.world.entity.MobCategory.values()) {
+                            for (var s : biome.value().getMobSettings().getMobs(cat).unwrap()) {
+                                var type = s.type;
+                                String key = cat.getName() + " " + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                                int[] c = counts.computeIfAbsent(key, k -> new int[7]);
+                                c[0]++;
+                                if (!net.minecraft.world.entity.SpawnPlacements.isSpawnPositionOk(type, level, pos)) continue;
+                                c[1]++;
+                                if (!net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(type, level, net.minecraft.world.entity.MobSpawnType.NATURAL, pos, random)) continue;
+                                c[2]++;
+                                if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) continue;
+                                var e = type.create(level);
+                                if (e instanceof net.minecraft.world.entity.Mob m) {
+                                    m.moveTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
+                                    boolean rules = m.checkSpawnRules(level, net.minecraft.world.entity.MobSpawnType.NATURAL);
+                                    boolean room = m.checkSpawnObstruction(level);
+                                    boolean ok = net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(m, level, net.minecraft.world.entity.MobSpawnType.NATURAL);
+                                    m.discard();
+                                    if (rules) c[4]++;
+                                    else if (failed.computeIfAbsent(key, k -> new ArrayList<>()).size() < 3 && m instanceof net.minecraft.world.entity.PathfinderMob pm)
+                                        failed.get(key).add(pos.toShortString() + " light " + level.getMaxLocalRawBrightness(pos) + " below "
+                                                + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.below()).getBlock())
+                                                + " walk " + pm.getWalkTargetValue(pos, level));
+                                    if (room) c[5]++;
+                                    if (ok) c[6]++;
+                                    if (!ok) continue;
+                                }
+                                c[3]++;
+                            }
+                        }
+                    }
+                }
+            JsonObject o = new JsonObject();
+            o.addProperty("spots", spots);
+            o.addProperty("time", level.getDayTime() % 24000);
+            JsonObject m = new JsonObject();
+            counts.forEach((k, c) -> m.addProperty(k, "listed " + c[0] + ", placement ok " + c[1] + ", rule ok " + c[2] + ", spawnable " + c[3]
+                    + " (of the room-ok: mob rules " + c[4] + ", obstruction " + c[5] + ", position event " + c[6] + ")"));
+            o.add("mobs", m);
+            JsonObject f = new JsonObject();
+            failed.forEach((k, l) -> f.addProperty(k, String.join(" | ", l)));
+            o.add("mobRuleFailures", f);
+            return o;
+        }).join();
+        json(ex, 200, r);
+    }
+
+    /**
+     * Every block in the loaded overworld chunks within r of (x, z) whose sections overlap y0..y1, counted from each
+     * section's palette (whole 16-block sections, so the y range is rounded out to them). Unloaded chunks are skipped
+     * and counted, so a caller can tell whether the area was generated.
+     */
+    private static void blocks(HttpExchange ex, Map<String, String> q) throws IOException {
+        int x = Integer.parseInt(q.get("x")), z = Integer.parseInt(q.get("z")), rad = Integer.parseInt(q.getOrDefault("r", "64"));
+        int y0 = Integer.parseInt(q.getOrDefault("y0", "-64")), y1 = Integer.parseInt(q.getOrDefault("y1", "512"));
+        JsonObject r = server.submit(() -> {
+            ServerLevel level = server.overworld();
+            Map<String, Long> counts = new HashMap<>();
+            int loaded = 0, missing = 0;
+            for (int cx = (x - rad) >> 4; cx <= (x + rad) >> 4; cx++)
+                for (int cz = (z - rad) >> 4; cz <= (z + rad) >> 4; cz++) {
+                    var c = level.getChunkSource().getChunkNow(cx, cz);
+                    if (c == null) { missing++; continue; }
+                    loaded++;
+                    for (int s = level.getSectionIndex(y0); s <= level.getSectionIndex(y1); s++) {
+                        if (s < 0 || s >= c.getSections().length) continue;
+                        c.getSection(s).getStates().count((state, n) ->
+                                counts.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), (long) n, Long::sum));
+                    }
+                }
+            JsonObject o = new JsonObject();
+            o.addProperty("loadedChunks", loaded);
+            o.addProperty("missingChunks", missing);
+            JsonObject b = new JsonObject();
+            counts.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed()).forEach(e -> b.addProperty(e.getKey(), e.getValue()));
+            o.add("blocks", b);
+            return o;
+        }).join();
+        json(ex, 200, r);
+    }
+
+    /**
+     * One structure at one chunk, layer by layer: what the registry's structure answers (Structure.generate and its
+     * generation point), and, when that is a wrapper with a delegate() (Lithostitched's DelegatingStructure), what the
+     * structure inside it answers on its own; the biome the generation point reports, whether it is near a river, and
+     * the stack trace of anything thrown.
+     */
+    private static void tryStructure(HttpExchange ex, Map<String, String> q) throws IOException {
+        int cx = Integer.parseInt(q.get("cx")), cz = Integer.parseInt(q.get("cz"));
+        ServerLevel level = server.overworld();
+        var gen = level.getChunkSource().getGenerator();
+        var state = level.getChunkSource().getGeneratorState();
+        var rs = level.getChunkSource().randomState();
+        var reg = server.registryAccess();
+        var structure = reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(net.minecraft.resources.ResourceLocation.parse(q.get("id")));
+        ChunkPos p = new ChunkPos(cx, cz);
+        JsonObject r = new JsonObject();
+        r.addProperty("class", structure.getClass().getName());
+        List<net.minecraft.world.level.levelgen.structure.Structure> layers = new ArrayList<>(List.of(structure));
+        try {
+            Object inner = structure.getClass().getMethod("delegate").invoke(structure);
+            if (inner instanceof net.minecraft.core.Holder<?> h) inner = h.value();
+            if (inner instanceof net.minecraft.world.level.levelgen.structure.Structure s) {
+                layers.add(s);
+                r.addProperty("delegateClass", s.getClass().getName());
+            }
+        } catch (ReflectiveOperationException ignored) {
+        }
+        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+        skyislands.SkyTerrain t = skyislands.SkyTerrain.of(rs);
+        double[] sea = t == null ? null : t.seaAt(p.getMiddleBlockX(), p.getMiddleBlockZ());
+        r.addProperty("sea", sea == null ? "none" : "water " + (int) sea[0] + ", bed " + (int) Math.floor(sea[1]) + (sea[2] > 0 ? ", shore" : ""));
+        r.addProperty("worldSurfaceWG+1", gen.getFirstOccupiedHeight(p.getMiddleBlockX(), p.getMiddleBlockZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, rs) + 1);
+        r.addProperty("oceanFloorWG", gen.getFirstOccupiedHeight(p.getMiddleBlockX(), p.getMiddleBlockZ(), net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, rs));
+        for (var s : layers) {
+            JsonObject o = new JsonObject();
+            o.addProperty("layer", s.getClass().getSimpleName());
+            // Mixins merge their handlers into the target class under names holding the handler's own name.
+            o.addProperty("skyislandsHandlers", java.util.Arrays.stream(s.getClass().getDeclaredMethods()).map(java.lang.reflect.Method::getName)
+                    .filter(n -> n.contains("skyislands$")).sorted().collect(java.util.stream.Collectors.joining(" ")));
+            try {
+                var ctx = new net.minecraft.world.level.levelgen.structure.Structure.GenerationContext(reg, gen, gen.getBiomeSource(), rs,
+                        level.getStructureManager(), state.getLevelSeed(), p, level, structure.biomes()::contains);
+                // The structure's own answer, before the game's biome check and skyislands' river check.
+                var raw = net.minecraft.world.level.levelgen.structure.Structure.class.getDeclaredMethod("findGenerationPoint", net.minecraft.world.level.levelgen.structure.Structure.GenerationContext.class);
+                raw.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                var rawStub = (java.util.Optional<net.minecraft.world.level.levelgen.structure.Structure.GenerationStub>) raw.invoke(s, ctx);
+                o.addProperty("rawPoint", rawStub.map(st -> st.position().toShortString()).orElse("none"));
+                var stub = s.findValidGenerationPoint(ctx);
+                o.addProperty("point", stub.map(st -> st.position().toShortString()).orElse("none"));
+                stub.ifPresent(st -> {
+                    var bp = st.position();
+                    o.addProperty("biomeThere", gen.getBiomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(bp.getX()),
+                            net.minecraft.core.QuartPos.fromBlock(bp.getY()), net.minecraft.core.QuartPos.fromBlock(bp.getZ()), rs.sampler())
+                            .unwrapKey().map(k -> k.location().toString()).orElse("?"));
+                    if (t != null) o.addProperty("nearRiver", t.nearRiver(bp.getX(), bp.getZ(), 20.0));
+                });
+                var start = s.generate(reg, gen, gen.getBiomeSource(), rs, level.getStructureManager(), state.getLevelSeed(), p, 0, level, structure.biomes()::contains);
+                o.addProperty("start", start.isValid() ? start.getBoundingBox().toString() : "invalid");
+            } catch (Exception e) {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                e.printStackTrace(new java.io.PrintWriter(sw));
+                o.addProperty("threw", sw.toString().lines().limit(25).collect(java.util.stream.Collectors.joining("\n")));
+            }
+            out.add(o);
+        }
+        r.add("layers", out);
+        json(ex, 200, r);
+    }
+
     private static void seas(HttpExchange ex, Map<String, String> q) throws IOException {
         int x0 = Integer.parseInt(q.get("x0")), z0 = Integer.parseInt(q.get("z0"));
         int x1 = Integer.parseInt(q.get("x1")), z1 = Integer.parseInt(q.get("z1"));

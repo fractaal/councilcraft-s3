@@ -1208,7 +1208,9 @@ public final class SkyTerrain implements DensityFunction {
                 rv.bridge0 = fv - 6.0;
                 rv.bridge1 = steep ? rv.sW + LEDGE : Math.max(landB + 4.0, Math.min(landB + 12.0, end - 2.0));
             }
-            if (steep) rv.upLevel = levels[Math.max(0, (int) Math.floor(rv.sW) - 1)];
+            // The fall can be placed past the course's end (a long reach to B's land, or B's water ending first); the level
+            // above it is then the last one.
+            if (steep) rv.upLevel = levels[Math.min(count - 1, Math.max(0, (int) Math.floor(rv.sW) - 1))];
         }
         rv.levels = levels;
         rv.minLevel = Integer.MAX_VALUE;
@@ -1925,6 +1927,12 @@ public final class SkyTerrain implements DensityFunction {
             if (top <= sea.waterLevel + BEACH_RISE && onBank(sea, x, z, sw)) return new double[]{sea.waterLevel, top, 1, floor};
         }
         return null;
+    }
+
+    /** True if (x, z) is in a sea's water area (not its shore). */
+    public boolean inSeaWater(int x, int z) {
+        double[] s = seaAt(x, z);
+        return s != null && s[2] == 0;
     }
 
     /** True if (x, z) is within lakeBank blocks outside the sea's water area (the bank addIsland shapes). */
