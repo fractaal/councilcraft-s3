@@ -62,6 +62,19 @@ public final class SeaBiomes {
         return ocean(sampler, qx, qy, qz, s[0] - s[1]);
     }
 
+    /**
+     * The sea level at (x, z) for the game's ocean rules (skyislands.mixin.SeaLevelMixin): in a sea, its water level
+     * (the first block above the water, as the game's sea level is); anywhere else the world's own, `fallback`.
+     */
+    public static int seaLevelAt(net.minecraft.world.level.LevelAccessor level, int x, int z, int fallback) {
+        if (!configured || !(level instanceof net.minecraft.world.level.ServerLevelAccessor a)) return fallback;
+        net.minecraft.server.level.ServerLevel sl = a.getLevel();
+        if (sl.dimension() != net.minecraft.world.level.Level.OVERWORLD) return fallback;
+        SkyTerrain terrain = SkyTerrain.of(sl.getChunkSource().randomState());
+        double[] sea = terrain == null ? null : terrain.seaAt(x, z);
+        return sea == null ? fallback : (int) sea[0];
+    }
+
     /** Every ocean biome a sea can report, for the biome source's list of possible biomes. */
     public static java.util.List<Holder<Biome>> all() {
         Holder<Biome>[][] h = holders();
