@@ -11197,6 +11197,10 @@ hash = "f7198ef16f4eefbe80ffd1d8ac7c2d323da4e68faf916a8b4b9c3e40f0913b80"
 metafile = true
 
 [[files]]
+file = "mods/mindpalace-0.1.0.jar"
+hash = "f5c2d6a57e896a4c4bcd75b22629a4f32dd497106365cc2b51d36061ad6db691"
+
+[[files]]
 file = "mods/mmmmmmmmmmmm.pw.toml"
 hash = "616a78e83977651454abca863e6ec9766ea4ce8d559269cd4a7d9aa8bf0223aa"
 metafile = true
