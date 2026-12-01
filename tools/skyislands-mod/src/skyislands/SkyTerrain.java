@@ -1872,7 +1872,16 @@ public final class SkyTerrain implements DensityFunction {
         return seas;
     }
 
-    /** The sea whose water area (x, z) is in, as {its water level, the height of its bed there}, or null. */
+    /**
+     * Shore: the sea island's own land at most this high over the water reports beach (SeaBiomes). The game's turtles
+     * spawn on sand under 4 above the sea level, so its beaches reach that high.
+     */
+    public static final double BEACH_RISE = 4.0;
+
+    /**
+     * The sea at (x, z), as {its water level, the height of the bed or ground there, 1 if this is its shore else 0}:
+     * in its water area, or on its island's land no more than BEACH_RISE over the water. Null anywhere else.
+     */
     public double[] seaAt(int x, int z) {
         if (!hasSeas()) return null;
         Island[] seas = seasNear(x, z);
@@ -1883,7 +1892,10 @@ public final class SkyTerrain implements DensityFunction {
             t.bare = true;
             t.sharedWarp = sw;
             addIsland(t, sea, x, z);
-            if (t.count > 0 && !Double.isNaN(t.basinLevel[0])) return new double[]{sea.waterLevel, t.top[0] / B};
+            if (t.count == 0) continue;
+            double top = t.top[0] / B;
+            if (!Double.isNaN(t.basinLevel[0])) return new double[]{sea.waterLevel, top, 0};
+            if (top <= sea.waterLevel + BEACH_RISE) return new double[]{sea.waterLevel, top, 1};
         }
         return null;
     }

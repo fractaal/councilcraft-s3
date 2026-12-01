@@ -41,10 +41,26 @@ public final class SeaBiomes {
     static Holder<Biome> ocean(Climate.Sampler sampler, int qx, int qy, int qz, double depth) {
         Holder<Biome>[][] h = holders();
         if (h == null) return null;
+        return h[depth >= DEEP ? 0 : 1][band(sampler, qx, qy, qz)];
+    }
+
+    /** The beach for a sea's shore: snowy where the temperature is frozen, else a plain beach (Ben: "seas have beaches"). */
+    static Holder<Biome> beach(Climate.Sampler sampler, int qx, int qy, int qz) {
+        Holder<Biome>[][] h = holders();
+        if (h == null) return null;
+        return h[2][band(sampler, qx, qy, qz) == 0 ? 0 : 1];
+    }
+
+    /** What a sea's sample at {water level, bed or ground, shore} reports: beach on its shore, else its ocean. */
+    static Holder<Biome> forSea(double[] sea, Climate.Sampler sampler, int qx, int qy, int qz) {
+        return sea[2] > 0 ? beach(sampler, qx, qy, qz) : ocean(sampler, qx, qy, qz, sea[0] - sea[1]);
+    }
+
+    private static int band(Climate.Sampler sampler, int qx, int qy, int qz) {
         float t = Climate.unquantizeCoord(sampler.sample(qx, qy, qz).temperature());
         int band = 0;
         while (band < TEMPERATURE_TOPS.length && t >= TEMPERATURE_TOPS[band]) band++;
-        return h[depth >= DEEP ? 0 : 1][band];
+        return band;
     }
 
     private static volatile boolean configured;
@@ -59,12 +75,12 @@ public final class SeaBiomes {
     public static Holder<Biome> at(SkyTerrain terrain, Climate.Sampler sampler, int qx, int qy, int qz) {
         double[] s = terrain.seaAt((qx << 2) + 2, (qz << 2) + 2);
         if (s == null || (qy << 2) < s[1] - UNDER_BED) return null;
-        return ocean(sampler, qx, qy, qz, s[0] - s[1]);
+        return forSea(s, sampler, qx, qy, qz);
     }
 
     /**
      * The sea level at (x, z) for the game's ocean rules (skyislands.mixin.SeaLevelMixin): in a sea, its water level
-     * (the first block above the water, as the game's sea level is); anywhere else the world's own, `fallback`.
+     * (the first block above the water, as the game's sea level is), on its shore too; anywhere else the world's own, `fallback`.
      */
     public static int seaLevelAt(net.minecraft.world.level.LevelAccessor level, int x, int z, int fallback) {
         if (!configured || !(level instanceof net.minecraft.world.level.ServerLevelAccessor a)) return fallback;
@@ -89,8 +105,12 @@ public final class SeaBiomes {
         if (s == null) return null;
         if (s != server) {
             Registry<Biome> biomes = s.registryAccess().registryOrThrow(Registries.BIOME);
-            Holder<Biome>[][] h = new Holder[2][5];
-            for (int i = 0; i < 2; i++) for (int j = 0; j < 5; j++) h[i][j] = biomes.getHolderOrThrow(OCEANS[i][j]);
+            Holder<Biome>[][] h = new Holder[3][];
+            for (int i = 0; i < 2; i++) {
+                h[i] = new Holder[5];
+                for (int j = 0; j < 5; j++) h[i][j] = biomes.getHolderOrThrow(OCEANS[i][j]);
+            }
+            h[2] = new Holder[]{biomes.getHolderOrThrow(Biomes.SNOWY_BEACH), biomes.getHolderOrThrow(Biomes.BEACH)};
             holders = h;
             server = s;
         }

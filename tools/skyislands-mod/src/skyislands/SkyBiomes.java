@@ -51,14 +51,14 @@ public final class SkyBiomes implements BiomeResolver {
             }
         }
         int i = (qx & 3) << 2 | (qz & 3);
-        // In a sea, from a little under its bed up through the sky, the biome is an ocean (SeaBiomes).
+        // In a sea, from a little under its bed up through the sky, the biome is an ocean, and on its shore a beach (SeaBiomes).
         double[] s = sea[i];
         if (s == null) {
             s = terrain.seaAt((qx << 2) + 2, (qz << 2) + 2);
             sea[i] = s = s == null ? NO_SEA : s;
         }
         if (s != NO_SEA && (qy << 2) >= s[1] - SeaBiomes.UNDER_BED) {
-            Holder<Biome> ocean = SeaBiomes.ocean(sampler, qx, qy, qz, s[0] - s[1]);
+            Holder<Biome> ocean = SeaBiomes.forSea(s, sampler, qx, qy, qz);
             if (ocean != null) return ocean;
         }
         if (qy < line[i]) {
