@@ -9366,6 +9366,11 @@ hash = "395b3ebaa5249551f233467202cd4dabb4c0ee528cf1a2de7dd1253f26f5b0cf"
 metafile = true
 
 [[files]]
+file = "mods/ae2.pw.toml"
+hash = "e5a4c0315e40bab4b2ba410dd5d2dd8b7662eaea525c1b2e6bebfa35fe3e71c7"
+metafile = true
+
+[[files]]
 file = "mods/aeronauts-compass.pw.toml"
 hash = "6f3a5a16f2943df4f1a8010f5e188a338775619c396682f4e9a2a6b7aa840c51"
 metafile = true
@@ -11309,6 +11314,11 @@ metafile = true
 [[files]]
 file = "mods/modular-golems.pw.toml"
 hash = "308b89d8fc12b3dba6b993fdc5e7047c7b4eb4405edb05d12052c1648680cc62"
+metafile = true
+
+[[files]]
+file = "mods/modular-routers.pw.toml"
+hash = "2d0e07346e9d59b3839eb3564d5d6a3a53d8bc93d24892a857c5769f239e5c92"
 metafile = true
 
 [[files]]
