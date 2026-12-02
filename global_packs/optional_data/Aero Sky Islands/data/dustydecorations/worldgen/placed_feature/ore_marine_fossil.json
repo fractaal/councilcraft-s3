@@ -1,0 +1,24 @@
+{
+  "feature": "dustydecorations:ore_marine_fossil",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "skyislands:sea_relative",
+      "from": "bed",
+      "offset": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -24,
+        "max_inclusive": -3
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

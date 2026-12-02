@@ -1,0 +1,28 @@
+{
+  "feature": "minecraft:blue_ice",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 19
+      }
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "skyislands:sea_relative",
+      "from": "water",
+      "offset": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -33,
+        "max_inclusive": -2
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

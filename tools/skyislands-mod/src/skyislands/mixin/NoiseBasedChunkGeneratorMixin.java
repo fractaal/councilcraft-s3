@@ -13,7 +13,11 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.world.level.levelgen.NoiseSettings;
+import skyislands.SeaBiomes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -62,6 +66,21 @@ abstract class NoiseBasedChunkGeneratorMixin {
         NoiseChunk nc = NoiseChunk.forChunk(chunk, state, beardifier, settings, fluid, blender);
         ((FastFill) nc).skyislands$setup(reach != null && picker != null && blender == Blender.empty(), picker, reach);
         return nc;
+    }
+
+    /**
+     * A structure being planned over a sea sees the sea's water. The game answers its height questions (getBaseHeight,
+     * getFirstOccupiedHeight, getBaseColumn) from a noise column with the generator's own fluid picker, which has no
+     * lake or sea water, so the world surface over a sea read as its bed: Supplementaries' galleon, which must sit at
+     * the water's surface, never could, and Trek's islands, which start under the surface, were sunk under the bed.
+     * A column in a sea's water gets the picker the noise fill uses (SeaBiomes.seaColumnPicker); every other column,
+     * lakes included, keeps the game's.
+     */
+    @WrapOperation(method = "iterateNoiseColumn", at = @At(value = "NEW", target = "(ILnet/minecraft/world/level/levelgen/RandomState;IILnet/minecraft/world/level/levelgen/NoiseSettings;Lnet/minecraft/world/level/levelgen/DensityFunctions$BeardifierOrMarker;Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;Lnet/minecraft/world/level/levelgen/Aquifer$FluidPicker;Lnet/minecraft/world/level/levelgen/blending/Blender;)Lnet/minecraft/world/level/levelgen/NoiseChunk;"))
+    private NoiseChunk skyislands$seaColumn(int cells, RandomState state, int noiseX, int noiseZ, NoiseSettings noise, DensityFunctions.BeardifierOrMarker beardifier,
+                                            NoiseGeneratorSettings settings, Aquifer.FluidPicker fluid, Blender blender, Operation<NoiseChunk> original,
+                                            @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int z) {
+        return original.call(cells, state, noiseX, noiseZ, noise, beardifier, settings, SeaBiomes.seaColumnPicker(state, x, z, fluid), blender);
     }
 
     /**

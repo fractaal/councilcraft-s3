@@ -56,7 +56,7 @@ abstract class RandomSpreadStructurePlacementMixin implements DenserPlacement, L
         SkyTerrain terrain = skyislands$monumentLakes;
         if (terrain == null) return;
         int grid = skyislands$scaled ? skyislands$spacing : spacing;
-        SkyTerrain.MonumentSite site = terrain.monumentInCell(Math.floorDiv(chunkX, grid), Math.floorDiv(chunkZ, grid), grid);
+        SkyTerrain.LakeSite site = terrain.monumentInCell(Math.floorDiv(chunkX, grid), Math.floorDiv(chunkZ, grid), grid);
         if (site != null) cir.setReturnValue(new ChunkPos(site.chunkX(), site.chunkZ()));
     }
 

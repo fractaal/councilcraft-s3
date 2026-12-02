@@ -100,6 +100,8 @@ public final class StructureFootings {
         // An ocean monument stands in a lake, at a height taken from the lake's water (LakeMonuments).
         if (start.getStructure() instanceof OceanMonumentStructure) return false;
         BoundingBox first = start.getPieces().get(0).getBoundingBox(), all = start.getBoundingBox();
+        // A structure in a sea's water stands on the sea's bed or floats on it, as in an ocean.
+        if (terrain.inSeaWater((first.minX() + first.maxX()) / 2, (first.minZ() + first.maxZ()) / 2)) return false;
         double pad = terrain.padHeight((first.minX() + first.maxX()) / 2, (first.minZ() + first.maxZ()) / 2);
         return !Double.isNaN(pad) && all.minY() <= pad + 6.0 && all.maxY() >= pad - 16.0;
     }
@@ -163,6 +165,9 @@ public final class StructureFootings {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = Math.max(x0, box.minX()); x <= Math.min(x1, box.maxX()); x++) {
             for (int z = Math.max(z0, box.minZ()); z <= Math.min(z1, box.maxZ()); z++) {
+                // A sea is ground: what stands in its water reaches its bed or floats, and the water is no gap to cut a
+                // support short in (the cut below stops only at air). Rock under an underground piece is still built.
+                if (!rock && terrain.inSeaWater(x, z)) continue;
                 // The lowest piece over this column, and how far inside the land or rock around the pieces it is.
                 int under = Integer.MAX_VALUE, rockUnder = Integer.MAX_VALUE;
                 double inset = Double.NEGATIVE_INFINITY;

@@ -60,8 +60,10 @@ public final class SkyTerrain implements DensityFunction {
         final Map<Long, LandBridge> landBridges = new ConcurrentHashMap<>();
         final Map<Long, LandBridge[]> landBridgeTiles = new ConcurrentHashMap<>();
         final Map<Long, Island[]> bridgePicks = new ConcurrentHashMap<>();
-        final Map<Long, MonumentSite> monuments = new ConcurrentHashMap<>();
-        final Map<Long, MonumentSite> monumentCells = new ConcurrentHashMap<>();
+        final Map<Long, LakeSite> monuments = new ConcurrentHashMap<>();
+        final Map<Long, LakeSite> monumentCells = new ConcurrentHashMap<>();
+        final Map<Long, LakeSite> cities = new ConcurrentHashMap<>();
+        final Map<Long, LakeSite> cityCells = new ConcurrentHashMap<>();
     }
 
     private final Caches caches;
@@ -76,6 +78,7 @@ public final class SkyTerrain implements DensityFunction {
         this.basins = caches == null ? null : caches.basins;
         this.islands = caches == null ? null : caches.islands;
         this.seedMix = surface.noise() == null ? 0 : mix(Double.doubleToLongBits(surface.getValue(1234.5, 0, 6789.5)));
+        if (p.arch != null && p.arch.seaChance > 0) SeaBiomes.markConfigured();
     }
 
     @Override
@@ -198,9 +201,9 @@ public final class SkyTerrain implements DensityFunction {
     private record Island(double x, double z, double r, double cos, double sin, double sqrtAspect, double[] lobes,
                           double base, double dome, double hills, double bowlDepth, double bowlWidth, double rim,
                           double waterLevel, double terrace, double peak, double under, double edge, double ox, double oz,
-                          double reach, double coastReach, double cliff, double wild) {}
+                          double reach, double coastReach, double cliff, double wild, boolean sea, boolean city) {}
 
-    private static final Island NO_ISLAND = new Island(0, 0, 0, 1, 0, 1, new double[0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    private static final Island NO_ISLAND = new Island(0, 0, 0, 1, 0, 1, new double[0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false);
 
     private static final int MAIN = 0, LEY = 1, PEPPER = 2;
 
@@ -384,9 +387,12 @@ public final class SkyTerrain implements DensityFunction {
             chance *= a.pepperChance / Math.max(1e-9, a.chance) * (0.25 + 1.5 * pepperRegion) * (0.25 + 2.5 * near);
             if (Double.isNaN(nearBase) || near <= 0.0) nearBase = Double.NaN;
         }
-        if (unit(h = mix(h)) >= chance) return NO_ISLAND;
+        // A sea (isSea) is there whatever this cell rolled, at the size the settings give every sea.
+        boolean sea = kind == MAIN && isSea(cellX, cellZ);
+        boolean city = sea && isCitySea(cellX, cellZ);
+        if (unit(h = mix(h)) >= chance && !sea) return NO_ISLAND;
         double u = unit(h = mix(h));
-        double r = pepper ? a.pepperMinRadius + (a.pepperMaxRadius - a.pepperMinRadius) * Math.pow(u, 2.2)
+        double r = sea ? a.seaRadius : pepper ? a.pepperMinRadius + (a.pepperMaxRadius - a.pepperMinRadius) * Math.pow(u, 2.2)
                 : leyKind ? a.leyMinRadius + (a.leyMaxRadius - a.leyMinRadius) * Math.pow(u, 1.6)
                 : (a.minRadius + (a.maxRadius - a.minRadius) * Math.pow(u, a.sizeSkew)) * (0.75 + 0.5 * sizeRegion);
         double angle = unit(h = mix(h)) * Math.PI;
@@ -422,9 +428,14 @@ public final class SkyTerrain implements DensityFunction {
         double sizeScale = Math.sqrt(r / (0.5 * (a.minRadius + a.maxRadius)));
         double dome = a.dome * (0.4 + 1.2 * unit(h = mix(h))) * sizeScale;
         double hills = a.hills * (0.25 + 2.2 * rugged * rugged * unit(h = mix(h))) * Math.min(1.0, r / 40.0);
-        boolean bowl = r >= a.bowlMinRadius && unit(h = mix(h)) < a.bowlChance * (0.3 + 1.4 * lakeRegion);
+        boolean bowl = r >= a.bowlMinRadius && unit(h = mix(h)) < a.bowlChance * (0.3 + 1.4 * lakeRegion) || sea;
         double bowlDepth = bowl ? a.bowlDepthMin + (a.bowlDepthMax - a.bowlDepthMin) * unit(h = mix(h)) : 0.0;
         double bowlWidth = a.bowlWidthMin + (a.bowlWidthMax - a.bowlWidthMin) * unit(h = mix(h));
+        // A sea is nearly all water: a strip of shore round a basin as deep as an ocean.
+        if (sea) {
+            bowlDepth = a.seaDepth;
+            bowlWidth = a.seaWidth;
+        }
         double rim = bowl ? a.rimMax * Math.pow(unit(h = mix(h)), 1.5) : 0.0;
         // Water sits a little under the lowest likely shore, so lakes stay inside their island most of the time.
         double waterLevel = bowl ? base + Math.floor(Math.min(a.waterline, 0.5 * dome + 0.6 * rim)) : Double.NaN;
@@ -437,6 +448,7 @@ public final class SkyTerrain implements DensityFunction {
         double cliff = bowl ? a.cliffRim * Math.pow(unit(h = mix(h)), 0.7) : 0.0;
         // Crags: the 3D detail noise on this island (overhangs, caves in cliff faces).
         double wild = unit(h = mix(h)) < a.wildChance * (0.2 + 1.6 * rugged) ? a.wildStrength * (0.5 + 0.5 * unit(h = mix(h))) : 0.0;
+        if (sea) wild = 0.0;
         // Tiers: each lobe at its own height (not on lake islands, whose water has one level).
         if (!bowl && unit(h = mix(h)) < a.tierChance * (0.3 + 1.4 * rugged)) {
             for (int k = 1; k < lobes.length / 4; k++) lobes[4 * k + 3] = Math.rint((2.0 * unit(h = mix(h)) - 1.0) * a.tierMax);
@@ -444,7 +456,7 @@ public final class SkyTerrain implements DensityFunction {
         double under = (pepper ? a.pepperUnderside : a.underside) * (0.7 + 0.6 * unit(h = mix(h)));
         double edge = Math.max(3.0, a.edgeThickness * (0.6 + 0.8 * unit(h = mix(h))) * sizeScale);
         return new Island(cx, cz, r, Math.cos(angle), Math.sin(angle), sqrtAspect, lobes, base, dome, hills, bowlDepth,
-                bowlWidth, rim, waterLevel, terrace, peak, under, edge, ox, oz, reach, coastReach, cliff, wild);
+                bowlWidth, rim, waterLevel, terrace, peak, under, edge, ox, oz, reach, coastReach, cliff, wild, sea, city);
     }
 
     private void fillArchipelago(Column c) {
@@ -560,6 +572,9 @@ public final class SkyTerrain implements DensityFunction {
             if (dk < d) { d = dk; tier = L[k + 3]; }
         }
         if (tierOut != null) tierOut[0] = tier;
+        // A sea with a Sunken City is at least a disk as wide as its radius, so its water reaches past the city all
+        // round (citySite); its lobes can still reach further, and its coast is as rough as any.
+        if (is.city) d = Math.min(d, Math.hypot(x - is.x, z - is.z) / is.r);
         return d + a.coastWarp * (sn(x, z, 0.8 * is.r + 8.0, is.ox, is.oz)
                 + 0.5 * sn(x, z, 0.3 * is.r + 6.0, is.oz, is.ox) + 0.25 * sn(x, z, 0.12 * is.r + 5.0, is.ox + 77.0, is.oz - 91.0));
     }
@@ -599,7 +614,8 @@ public final class SkyTerrain implements DensityFunction {
         if (a.channelWidth > 0) {
             boolean islet = is.r <= a.pepperMaxRadius && is.bowlDepth == 0 && is.edge <= 3.0;
             double heart = smoothstep(0.35, 0.8, 1.0 - rn) * smoothstep(40.0, 120.0, is.r);
-            rn += (islet ? a.channelPepper : a.channelStrength) * (Double.isNaN(channelHere) ? channelAt(x, z) : channelHere) * (1.0 - a.channelCoreResist * heart);
+            rn += (islet ? a.channelPepper : a.channelStrength) * (Double.isNaN(channelHere) ? channelAt(x, z) : channelHere) * (1.0 - a.channelCoreResist * heart)
+                    * (1.0 - cityArea(is, x, z));
         }
         return rn;
     }
@@ -609,7 +625,15 @@ public final class SkyTerrain implements DensityFunction {
      * its shore), and the shore is at 0. t is how far in from the island's edge (1 - rn).
      */
     private double lakeInside(Island is, double x, double z, double t) {
-        return t - (1.0 - is.bowlWidth) + p.arch.shoreWarp * sn(x, z, 0.4 * is.r + 8.0, is.ox - 919.0, is.oz + 457.0);
+        double inside = t - (1.0 - is.bowlWidth) + p.arch.shoreWarp * sn(x, z, 0.4 * is.r + 8.0, is.ox - 919.0, is.oz + 457.0);
+        // A sea with a Sunken City is open water at its full depth across the city's area (addIsland's bed goes to the
+        // full depth from 0.45 in).
+        return is.city ? Math.max(inside, 0.45 * cityArea(is, x, z)) : inside;
+    }
+
+    /** 1 within CITY_FLAT of a city sea's middle, fading to 0 over CITY_FADE; 0 for every other island. */
+    private static double cityArea(Island is, double x, double z) {
+        return is.city ? 1.0 - smoothstep(CITY_FLAT, CITY_FLAT + CITY_FADE, Math.hypot(x - is.x, z - is.z)) : 0.0;
     }
 
     /**
@@ -639,7 +663,9 @@ public final class SkyTerrain implements DensityFunction {
             boolean islet = is.r <= a.pepperMaxRadius && is.bowlDepth == 0 && is.edge <= 3.0;
             // Channels erode coasts and narrow necks but can't cut through the heart of a big island.
             double heart = smoothstep(0.35, 0.8, 1.0 - rn) * smoothstep(40.0, 120.0, is.r);
-            rn += (islet ? a.channelPepper : a.channelStrength) * channel(c, x, z) * (1.0 - a.channelCoreResist * heart);
+            // Nor through a city sea's city area (cityArea).
+            rn += (islet ? a.channelPepper : a.channelStrength) * channel(c, x, z) * (1.0 - a.channelCoreResist * heart)
+                    * (1.0 - cityArea(is, x, z));
         }
         if (rn >= 1.0) return;
         double t = 1.0 - rn;
@@ -662,6 +688,9 @@ public final class SkyTerrain implements DensityFunction {
             top += is.peak * where * (0.35 + 0.85 * ridge * ridge);
         }
         double level = Double.NaN;
+        // A sea with a Sunken City keeps its middle as the city needs it (citySite): no islets, the full depth, and the
+        // island going on under the city's lowest floor.
+        double city = cityArea(is, x, z);
         if (is.bowlDepth > 0) {
             // Where the middle dips below the water level, there's lake. Noise moves the shore and lifts islets.
             // The raised side: a plateau from a little way back, then a cliff down into the lake.
@@ -669,13 +698,14 @@ public final class SkyTerrain implements DensityFunction {
             // Inside the lake area the ground blends down to a bed set from the water line (deeper towards the
             // middle), so a tall island's dome or hills can't leave the lake dry. The steeper the blend, the more the
             // shore is a cliff. Islets are where the bed noise pokes above the water.
-            double bed = is.waterLevel - 1.0 - is.bowlDepth * smoothstep(0.0, 0.45, inside)
-                    + 2.0 * sn(x, z, 0.25 * is.r + 8.0, is.ox + 1709.0, is.oz - 643.0);
+            double bedNoise = 2.0 * sn(x, z, 0.25 * is.r + 8.0, is.ox + 1709.0, is.oz - 643.0);
+            double bed = is.waterLevel - 1.0 - is.bowlDepth * smoothstep(0.0, 0.45, inside) + bedNoise;
             double islet = sn(x, z, 0.18 * is.r + 8.0, is.oz + 2201.0, is.ox - 1301.0);
             if (islet > 1.0 - a.islets) {
                 double lift = (islet - (1.0 - a.islets)) / Math.max(0.05, a.islets);
                 bed = Math.max(bed, is.waterLevel + 1.0 + 6.0 * lift - 2.0);
             }
+            if (city > 0) bed += (is.waterLevel - 1.0 - is.bowlDepth + bedNoise - bed) * city;
             double into = smoothstep(0.0, a.bowlSteepness, inside);
             top += (bed - top) * into;
         }
@@ -707,6 +737,7 @@ public final class SkyTerrain implements DensityFunction {
         // The higher it rises, the deeper it hangs: mountain islands grow roots, and peaked islets become spikes.
         if (is.peak > 0) depth += a.peakRoot * is.peak * Math.pow(smoothstep(0.0, 1.0, t), 1.4);
         double bottom = Math.min(ground - depth, top - 4.0);
+        if (city > 0) bottom += (Math.min(bottom, is.waterLevel - CITY_UNDER) - bottom) * city;
         if (debugOn && DEBUG.get() != null) {
             DEBUG.get().append(String.format("island at %.0f,%.0f r=%.0f base=%.0f lake=%s rn=%.3f t=%.3f inside=%.3f water=%.0f top=%.1f bottom=%.1f level=%s%n",
                     is.x, is.z, is.r, is.base, is.bowlDepth > 0, rn, t, inside, is.waterLevel, top, bottom, level));
@@ -1177,7 +1208,9 @@ public final class SkyTerrain implements DensityFunction {
                 rv.bridge0 = fv - 6.0;
                 rv.bridge1 = steep ? rv.sW + LEDGE : Math.max(landB + 4.0, Math.min(landB + 12.0, end - 2.0));
             }
-            if (steep) rv.upLevel = levels[Math.max(0, (int) Math.floor(rv.sW) - 1)];
+            // The fall can be placed past the course's end (a long reach to B's land, or B's water ending first); the level
+            // above it is then the last one.
+            if (steep) rv.upLevel = levels[Math.min(count - 1, Math.max(0, (int) Math.floor(rv.sW) - 1))];
         }
         rv.levels = levels;
         rv.minLevel = Integer.MAX_VALUE;
@@ -1819,19 +1852,179 @@ public final class SkyTerrain implements DensityFunction {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    // ---- Monument lakes ----------------------------------------------------------------------------------------
+    // ---- Seas --------------------------------------------------------------------------------------------------
 
     /**
-     * Where an ocean monument stands in a lake. A sky-island world has no ocean, so the game finds no biome to put a
-     * monument in; here the terrain picks the places instead (skyislands.LakeMonuments turns them into monuments). A
-     * lake island with room for one gets it in the deepest open water it has, if it rolled one (monumentChance) and
-     * that water is deep enough (monumentMinDepth). The monument is centred on a chunk's corner, as the game centres
-     * it. `level` is the lake's water level (the first block above the water), which the monument takes for the sea
-     * level; `depth` is the average depth of the water its 58x58 box replaces.
+     * A sea is a lake island made as big as islands get, with a basin as wide and deep as an ocean's: a floating sea
+     * with a strip of shore round it. One main-island cell in every 1 / seaChance is a sea, from a hash of its own, so
+     * no other island's genes change; the islets, rivers and land bridges next to it follow its new shape. Its water
+     * reports an ocean biome (skyislands.SeaBiomes), so the game's ocean life and structures come with it.
      */
-    public record MonumentSite(int chunkX, int chunkZ, int level, double depth, double islandX, double islandZ, double radius, double roll) {}
+    private boolean isSea(int cellX, int cellZ) {
+        Arch a = p.arch;
+        if (a.seaChance <= 0 || a.seaSkip.contains(Arch.cellKey(cellX, cellZ))) return false;
+        return unit(mix(seedMix ^ cellX * 0x9E3779B97F4A7C15L ^ cellZ * 0xC2B2AE3D27D4EB4FL ^ 0x5EA15EA15EA15EA1L)) < a.seaChance;
+    }
 
-    private static final MonumentSite NO_SITE = new MonumentSite(0, 0, 0, 0, 0, 0, 0, 1);
+    /** True if this world's terrain has seas. */
+    public boolean hasSeas() {
+        return p.arch != null && p.arch.seaChance > 0 && islands != null;
+    }
+
+    private static final Island[] NO_ISLANDS = new Island[0];
+    /** The seas that can reach the chunk a thread asked about last: biomes are asked for a chunk at a time. */
+    private static final ThreadLocal<Object[]> SEAS_NEAR = new ThreadLocal<>();
+
+    private Island[] seasNear(int x, int z) {
+        long chunk = Arch.cellKey(x >> 4, z >> 4);
+        Object[] last = SEAS_NEAR.get();
+        if (last != null && last[0] == this && (Long) last[1] == chunk) return (Island[]) last[2];
+        Arch a = p.arch;
+        int x0 = x & ~15, z0 = z & ~15;
+        java.util.List<Island> out = null;
+        for (int cx = (int) Math.floor(x0 / a.cell) - a.search; cx <= (int) Math.floor((x0 + 15) / a.cell) + a.search; cx++) {
+            for (int cz = (int) Math.floor(z0 / a.cell) - a.search; cz <= (int) Math.floor((z0 + 15) / a.cell) + a.search; cz++) {
+                if (!isSea(cx, cz)) continue;
+                Island is = mainIsland(cx, cz);
+                if (!reaches(is, x0, z0, x0 + 15, z0 + 15, a.sharedRoom())) continue;
+                if (out == null) out = new java.util.ArrayList<>();
+                out.add(is);
+            }
+        }
+        Island[] seas = out == null ? NO_ISLANDS : out.toArray(NO_ISLANDS);
+        SEAS_NEAR.set(new Object[]{this, chunk, seas});
+        return seas;
+    }
+
+    /**
+     * Shore: the sea island's own bank (within lakeBank blocks of its water, where the terrain keeps land just above the
+     * water) reports beach (SeaBiomes) where it is at most this high over the water. The game's turtles spawn on sand
+     * under 4 above the sea level, so its beaches reach that high.
+     */
+    public static final double BEACH_RISE = 4.0;
+
+    /**
+     * The sea at (x, z), as {its water level, the height of the bed or ground there, 1 if this is its shore else 0, the
+     * lowest height its biome reaches}: in its water area, or on its bank no more than BEACH_RISE over the water. Null
+     * anywhere else. The biome reaches SeaBiomes.UNDER_BED under the bed, and in a city sea's city area down through
+     * the city's lowest floor, which under an ocean would be ocean too.
+     */
+    public double[] seaAt(int x, int z) {
+        if (!hasSeas()) return null;
+        Island[] seas = seasNear(x, z);
+        if (seas.length == 0) return null;
+        double[] sw = sharedWarp(x, z);
+        for (Island sea : seas) {
+            Column t = new Column(this, x, z);
+            t.bare = true;
+            t.sharedWarp = sw;
+            addIsland(t, sea, x, z);
+            if (t.count == 0) continue;
+            double top = t.top[0] / B;
+            double floor = top - SeaBiomes.UNDER_BED;
+            if (cityArea(sea, x, z) > 0) floor = Math.min(floor, sea.waterLevel - CITY_UNDER);
+            if (!Double.isNaN(t.basinLevel[0])) return new double[]{sea.waterLevel, top, 0, floor};
+            if (top <= sea.waterLevel + BEACH_RISE && onBank(sea, x, z, sw)) return new double[]{sea.waterLevel, top, 1, floor};
+        }
+        return null;
+    }
+
+    /** True if (x, z) is in a sea's water area (not its shore). */
+    public boolean inSeaWater(int x, int z) {
+        double[] s = seaAt(x, z);
+        return s != null && s[2] == 0;
+    }
+
+    /** True if (x, z) is within lakeBank blocks outside the sea's water area (the bank addIsland shapes). */
+    private boolean onBank(Island sea, int x, int z, double[] sw) {
+        double rn = shapeRn(sea, x, z, sw, new double[1]);
+        if (rn >= 1.0) return false;
+        double inside = lakeInside(sea, x, z, 1.0 - rn);
+        return lakeOutside(sea, x, z, rn, inside) <= p.arch.lakeBank;
+    }
+
+    /**
+     * For tools: the seas whose island cell is in the area, as {x, z, radius, water level, depth, cell x, cell z, the
+     * chunk its Sunken City is placed from as x, z (NaN for none)}, and with `skipped` the cells the settings' skip list
+     * holds back as well, with a water level of NaN.
+     */
+    public java.util.List<double[]> seasIn(int x0, int z0, int x1, int z1, boolean skipped) {
+        java.util.List<double[]> out = new java.util.ArrayList<>();
+        Arch a = p.arch;
+        if (a == null || a.seaChance <= 0 || islands == null) return out;
+        int c = (int) a.cell;
+        for (int cx = Math.floorDiv(x0, c); cx <= Math.floorDiv(x1, c); cx++) {
+            for (int cz = Math.floorDiv(z0, c); cz <= Math.floorDiv(z1, c); cz++) {
+                if (isSea(cx, cz)) {
+                    Island is = mainIsland(cx, cz);
+                    LakeSite city = hasCities() ? citySite(is) : null;
+                    out.add(new double[]{is.x, is.z, is.r, is.waterLevel, is.bowlDepth, cx, cz,
+                            city == null ? Double.NaN : city.chunkX, city == null ? Double.NaN : city.chunkZ});
+                } else if (skipped && a.seaSkip.contains(Arch.cellKey(cx, cz))) {
+                    out.add(new double[]{(cx + 0.5) * c, (cz + 0.5) * c, a.seaRadius, Double.NaN, a.seaDepth, cx, cz, Double.NaN, Double.NaN});
+                }
+            }
+        }
+        return out;
+    }
+
+    // ---- Lake sites: monuments and Sunken Cities --------------------------------------------------------------
+
+    /**
+     * Where a structure the game puts in an ocean stands in a lake: an ocean monument (monumentSite) or a sea's Sunken
+     * City (citySite). A sky-island world has no ocean at the height the game looks for one, so the terrain picks the
+     * places instead. `chunkX`, `chunkZ` is the chunk the structure is placed from, `level` the lake's water level (the
+     * first block above the water), which the structure takes for the sea level, `depth` the average depth of the
+     * water it stands in, and `roll` a monument's roll (NaN for a city).
+     */
+    public record LakeSite(int chunkX, int chunkZ, int level, double depth, double islandX, double islandZ, double radius, double roll) {}
+
+    private static final LakeSite NO_SITE = new LakeSite(0, 0, 0, 0, 0, 0, 0, 1);
+
+    /** The site (from `site`) placed from this chunk, or null. */
+    private LakeSite siteAt(int chunkX, int chunkZ, java.util.function.Function<Island, LakeSite> site) {
+        Arch a = p.arch;
+        int cx = (int) Math.floor(chunkX * 16.0 / a.cell), cz = (int) Math.floor(chunkZ * 16.0 / a.cell);
+        for (int dx = -a.search; dx <= a.search; dx++) for (int dz = -a.search; dz <= a.search; dz++) {
+            LakeSite s = site.apply(mainIsland(cx + dx, cz + dz));
+            if (s != null && s.chunkX == chunkX && s.chunkZ == chunkZ) return s;
+        }
+        return null;
+    }
+
+    /**
+     * The site (from `site`) in cell (gx, gz) of a structure's placement grid of `spacing` chunks, or null. The game
+     * allows one structure per cell of its grid and picks a chunk in each at random; this is the chunk it is given
+     * instead. Where two islands in a cell have a site, the cell keeps the one whose island comes first by key.
+     */
+    private LakeSite siteInCell(int gx, int gz, int spacing, Map<Long, LakeSite> cells, java.util.function.Function<Island, LakeSite> site) {
+        long key = mix((gx & 0x3FFFFFL) | (gz & 0x3FFFFFL) << 22 | (long) spacing << 44);
+        LakeSite s = cells.get(key);
+        if (s == null) s = cells.computeIfAbsent(key, k -> buildSiteCell(gx, gz, spacing, site));
+        return s == NO_SITE ? null : s;
+    }
+
+    private LakeSite buildSiteCell(int gx, int gz, int spacing, java.util.function.Function<Island, LakeSite> site) {
+        Arch a = p.arch;
+        double x0 = gx * spacing * 16.0, z0 = gz * spacing * 16.0, w = spacing * 16.0;
+        LakeSite best = NO_SITE;
+        long bestKey = 0;
+        for (int cx = (int) Math.floor(x0 / a.cell) - a.search; cx <= (int) Math.floor((x0 + w) / a.cell) + a.search; cx++) {
+            for (int cz = (int) Math.floor(z0 / a.cell) - a.search; cz <= (int) Math.floor((z0 + w) / a.cell) + a.search; cz++) {
+                Island is = mainIsland(cx, cz);
+                LakeSite s = site.apply(is);
+                if (s == null || Math.floorDiv(s.chunkX, spacing) != gx || Math.floorDiv(s.chunkZ, spacing) != gz) continue;
+                long key = islandKey(is);
+                if (best == NO_SITE || key < bestKey) { best = s; bestKey = key; }
+            }
+        }
+        return best;
+    }
+
+    // Monuments. A lake island with room for one gets it in the deepest open water it has, if it rolled one
+    // (monumentChance) and that water is deep enough (monumentMinDepth); a sea always has one, unless it has a Sunken
+    // City. The monument is centred on its chunk's corner, as the game centres it, and `depth` is the average depth of
+    // the water its 58x58 box replaces. skyislands.LakeMonuments turns the sites into monuments.
     /** From a monument's water level down to its lowest block: 23 tall, with 2 of water over its top, as in an ocean. */
     public static final int MONUMENT_BELOW = 24;
     /**
@@ -1849,52 +2042,23 @@ public final class SkyTerrain implements DensityFunction {
     }
 
     /** The monument centred on this chunk's corner, or null. */
-    public MonumentSite monumentSiteAt(int chunkX, int chunkZ) {
-        if (!hasMonuments()) return null;
-        Arch a = p.arch;
-        int cx = (int) Math.floor(chunkX * 16.0 / a.cell), cz = (int) Math.floor(chunkZ * 16.0 / a.cell);
-        for (int dx = -a.search; dx <= a.search; dx++) for (int dz = -a.search; dz <= a.search; dz++) {
-            MonumentSite s = monumentSite(mainIsland(cx + dx, cz + dz));
-            if (s != null && s.chunkX == chunkX && s.chunkZ == chunkZ) return s;
-        }
-        return null;
+    public LakeSite monumentSiteAt(int chunkX, int chunkZ) {
+        return hasMonuments() ? siteAt(chunkX, chunkZ, this::monumentSite) : null;
     }
 
-    /**
-     * The monument in cell (gx, gz) of a grid of `spacing` chunks, or null. The game allows one monument per cell of
-     * its placement grid and picks a chunk in each at random; this is the chunk it is given instead (LakeMonuments).
-     * Where two lakes in a cell have one, the cell keeps the one whose island comes first by key.
-     */
-    public MonumentSite monumentInCell(int gx, int gz, int spacing) {
-        if (!hasMonuments()) return null;
-        long key = mix((gx & 0x3FFFFFL) | (gz & 0x3FFFFFL) << 22 | (long) spacing << 44);
-        MonumentSite s = caches.monumentCells.get(key);
-        if (s == null) s = caches.monumentCells.computeIfAbsent(key, k -> buildMonumentCell(gx, gz, spacing));
-        return s == NO_SITE ? null : s;
-    }
-
-    private MonumentSite buildMonumentCell(int gx, int gz, int spacing) {
-        Arch a = p.arch;
-        double x0 = gx * spacing * 16.0, z0 = gz * spacing * 16.0, w = spacing * 16.0;
-        MonumentSite best = NO_SITE;
-        long bestKey = 0;
-        for (int cx = (int) Math.floor(x0 / a.cell) - a.search; cx <= (int) Math.floor((x0 + w) / a.cell) + a.search; cx++) {
-            for (int cz = (int) Math.floor(z0 / a.cell) - a.search; cz <= (int) Math.floor((z0 + w) / a.cell) + a.search; cz++) {
-                Island is = mainIsland(cx, cz);
-                MonumentSite s = monumentSite(is);
-                if (s == null || Math.floorDiv(s.chunkX, spacing) != gx || Math.floorDiv(s.chunkZ, spacing) != gz) continue;
-                long key = islandKey(is);
-                if (best == NO_SITE || key < bestKey) { best = s; bestKey = key; }
-            }
-        }
-        return best;
+    /** The monument in cell (gx, gz) of the monuments' placement grid of `spacing` chunks, or null (siteInCell). */
+    public LakeSite monumentInCell(int gx, int gz, int spacing) {
+        return hasMonuments() ? siteInCell(gx, gz, spacing, caches.monumentCells, this::monumentSite) : null;
     }
 
     /** The island's monument, or null: it has to be a lake island that rolled one and has deep enough water with room for it. */
-    private MonumentSite monumentSite(Island is) {
+    private LakeSite monumentSite(Island is) {
         if (is == NO_ISLAND || !(is.bowlDepth > 0)) return null;
-        if (monumentRoll(is) >= p.arch.monumentChance) return null;
-        MonumentSite s = monumentRoom(is);
+        // A sea always has one, as an ocean would, unless it has a Sunken City: Cataclysm keeps its cities 10 chunks
+        // from monuments, and a sea has room in its middle for one or the other. Other lakes roll for one.
+        if (is.sea && citySite(is) != null) return null;
+        if (!is.sea && monumentRoll(is) >= p.arch.monumentChance) return null;
+        LakeSite s = monumentRoom(is);
         return s != NO_SITE && s.depth >= p.arch.monumentMinDepth ? s : null;
     }
 
@@ -1904,13 +2068,13 @@ public final class SkyTerrain implements DensityFunction {
     }
 
     /** The deepest place in the island's lake with room for a monument, or NO_SITE. */
-    private MonumentSite monumentRoom(Island is) {
+    private LakeSite monumentRoom(Island is) {
         long key = islandKey(is);
-        MonumentSite s = caches.monuments.get(key);
+        LakeSite s = caches.monuments.get(key);
         return s != null ? s : caches.monuments.computeIfAbsent(key, k -> buildMonumentRoom(is));
     }
 
-    private MonumentSite buildMonumentRoom(Island is) {
+    private LakeSite buildMonumentRoom(Island is) {
         int level = (int) is.waterLevel;
         // Never at the height the game builds its own at: that height is how a lake's monument is told from one of
         // the game's when a saved monument is rebuilt (LakeMonuments.keepHeight).
@@ -1928,7 +2092,7 @@ public final class SkyTerrain implements DensityFunction {
                 }
             }
         }
-        return bestDepth < 0 ? NO_SITE : new MonumentSite(bestX, bestZ, level, bestDepth, is.x, is.z, is.r, monumentRoll(is));
+        return bestDepth < 0 ? NO_SITE : new LakeSite(bestX, bestZ, level, bestDepth, is.x, is.z, is.r, monumentRoll(is));
     }
 
     /** The average depth of the lake's water under a monument centred on (x, z), or -1 where one has no room. */
@@ -1989,12 +2153,111 @@ public final class SkyTerrain implements DensityFunction {
                 Island is = mainIsland(cx, cz);
                 if (is == NO_ISLAND || !(is.bowlDepth > 0) || is.x < x0 || is.x > x1 || is.z < z0 || is.z > z1) continue;
                 if (!all && monumentSite(is) == null) continue;
-                MonumentSite s = monumentRoom(is);
+                LakeSite s = monumentRoom(is);
                 if (s == NO_SITE) continue;
                 out.add(new double[]{is.x, is.z, is.r, s.chunkX, s.chunkZ, s.level, s.depth, s.roll, monumentSite(is) != null ? 1 : 0});
             }
         }
         return out;
+    }
+
+    // Sunken Cities. Cataclysm's city (skyislands.SunkenCities) stands in the middle of one sea in every
+    // 1 / cityChance, from a roll of its own (isCitySea). Such a sea is shaped for it: at least a disk (shapeMaths),
+    // open water at its full depth with no islets across the city's area (lakeInside, addIsland), and rock under the
+    // city's lowest floor. The city goes there if nothing else is in the way, such as another island's coast. It
+    // stands as it does in an ocean, which Cataclysm builds at a fixed height whatever the floor: its base
+    // CITY_BASE_BELOW under the water, its dome and towers out of the water, and its flooded lower floor, where the
+    // Leviathan's altar is, dug into the island under the bed.
+
+    /** From a sea's water level down to a Sunken City's base: the game's sea level, 63, over the base Cataclysm builds every city at, y 19. */
+    public static final int CITY_BASE_BELOW = 44;
+    /**
+     * A city's pieces reach 135 blocks from the corner it is placed from, whichever way it faces, and its lowest go 38
+     * under its base (CITY_LOW). Every CITY_STEP blocks within CITY_REACH has to be the sea's open water, deep enough
+     * to be deep ocean (SeaBiomes.DEEP), with CITY_ROCK blocks of island under the lowest pieces, so they can't open
+     * the island's underside. A city may start up to CITY_SHIFT chunks from the sea's middle.
+     */
+    private static final int CITY_REACH = 140, CITY_LOW = 38, CITY_STEP = 8, CITY_ROCK = 6, CITY_SHIFT = 6;
+    /**
+     * A city sea's terrain (addIsland): within CITY_FLAT blocks of the island's middle, which takes in CITY_REACH from
+     * any chunk corner next to the middle, its bed is at the sea's full depth with no islets, and its underside at least
+     * CITY_UNDER under the water (the city's lowest floor and CITY_ROCK, with 4 to spare); over the next CITY_FADE
+     * blocks it blends back to an ordinary sea's.
+     */
+    private static final int CITY_FLAT = 165, CITY_FADE = 40, CITY_UNDER = CITY_BASE_BELOW + CITY_LOW + CITY_ROCK + 4;
+
+    /** True if this world's seas can hold Sunken Cities. */
+    public boolean hasCities() {
+        return hasSeas() && p.arch.cityChance > 0;
+    }
+
+    /** The Sunken City placed from this chunk's corner, or null. */
+    public LakeSite citySiteAt(int chunkX, int chunkZ) {
+        return hasCities() ? siteAt(chunkX, chunkZ, this::citySite) : null;
+    }
+
+    /** The Sunken City in cell (gx, gz) of the cities' placement grid of `spacing` chunks, or null (siteInCell). */
+    public LakeSite cityInCell(int gx, int gz, int spacing) {
+        return hasCities() ? siteInCell(gx, gz, spacing, caches.cityCells, this::citySite) : null;
+    }
+
+    /** The sea's Sunken City, or null: it has to be a sea that rolled one (isCitySea), with room for it in its middle. */
+    private LakeSite citySite(Island is) {
+        if (is == NO_ISLAND || !is.city) return null;
+        long key = islandKey(is);
+        LakeSite s = caches.cities.get(key);
+        if (s == null) s = caches.cities.computeIfAbsent(key, k -> buildCityRoom(is));
+        return s == NO_SITE ? null : s;
+    }
+
+    /** True if the sea in this island cell rolled a Sunken City: a hash of its own, so the roll changes no other island. */
+    private boolean isCitySea(int cellX, int cellZ) {
+        return unit(mix(seedMix ^ cellX * 0x9E3779B97F4A7C15L ^ cellZ * 0xC2B2AE3D27D4EB4FL ^ 0x53756E6B656E4369L)) < p.arch.cityChance;
+    }
+
+    /** The chunk nearest the sea's middle that a city fits from, or NO_SITE. */
+    private LakeSite buildCityRoom(Island is) {
+        int level = (int) is.waterLevel;
+        Island[] mains = mainsIn(is.x - is.reach, is.z - is.reach, is.x + is.reach, is.z + is.reach);
+        java.util.Map<Long, double[]> probes = new java.util.HashMap<>();
+        int mx = (int) Math.floor(is.x / 16.0), mz = (int) Math.floor(is.z / 16.0);
+        java.util.List<int[]> chunks = new java.util.ArrayList<>();
+        for (int dx = -CITY_SHIFT; dx <= CITY_SHIFT; dx++) for (int dz = -CITY_SHIFT; dz <= CITY_SHIFT; dz++) chunks.add(new int[]{mx + dx, mz + dz});
+        chunks.sort(java.util.Comparator.comparingDouble(c -> Math.hypot((c[0] << 4) - is.x, (c[1] << 4) - is.z)));
+        for (int[] c : chunks) {
+            double depth = cityDepth(c[0] << 4, c[1] << 4, level, mains, probes);
+            if (depth >= 0) return new LakeSite(c[0], c[1], level, depth, is.x, is.z, is.r, Double.NaN);
+        }
+        return NO_SITE;
+    }
+
+    /** The average depth of the sea's water within CITY_REACH of (x, z), or -1 where a city has no room. */
+    private double cityDepth(int x, int z, int level, Island[] mains, java.util.Map<Long, double[]> probes) {
+        int under = level - CITY_BASE_BELOW - CITY_LOW - CITY_ROCK;
+        // The rim first: most places fail there, on a few probes. The probes sit on a grid of their own, so the
+        // chunks tried share them.
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4.0;
+            int px = Math.floorDiv(x + (int) Math.round(CITY_REACH * Math.cos(a)), CITY_STEP) * CITY_STEP;
+            int pz = Math.floorDiv(z + (int) Math.round(CITY_REACH * Math.sin(a)), CITY_STEP) * CITY_STEP;
+            if (!cityWater(lakeWater(px, pz, level, mains, probes), under)) return -1.0;
+        }
+        double sum = 0.0;
+        int n = 0;
+        for (int px = Math.floorDiv(x - CITY_REACH, CITY_STEP) * CITY_STEP; px <= x + CITY_REACH; px += CITY_STEP) {
+            for (int pz = Math.floorDiv(z - CITY_REACH, CITY_STEP) * CITY_STEP; pz <= z + CITY_REACH; pz += CITY_STEP) {
+                if (Math.hypot(px - x, pz - z) > CITY_REACH) continue;
+                double[] w = lakeWater(px, pz, level, mains, probes);
+                if (!cityWater(w, under)) return -1.0;
+                sum += w[0];
+                n++;
+            }
+        }
+        return sum / n;
+    }
+
+    private static boolean cityWater(double[] w, int under) {
+        return w != NO_WATER && w[0] >= SeaBiomes.DEEP && w[1] <= under;
     }
 
     // ---- Lakes -------------------------------------------------------------------------------------------------
@@ -2601,6 +2864,8 @@ public final class SkyTerrain implements DensityFunction {
                 riverMeanderWavelength, riverMaxCut;
         final double chainChance, chainDistrict, chainMaxLength, chainMaxGap, chainMaxDrop;
         final double monumentChance, monumentMinDepth;
+        final double seaChance, seaRadius, seaDepth, seaWidth, cityChance;
+        final java.util.Set<Long> seaSkip = new java.util.HashSet<>();
         final double landBridgeChance, landBridgeSecond, landBridgeMaxGap;
         final double leyScale, leySpacing, leyPull, leyPullPepper, leyBand, leyPepperBand, leyOff, leyAlign, leyStretch, lineHeightSpread, leyGaps;
         final double leyCell, leyChance, leyMinRadius, leyMaxRadius;
@@ -2695,6 +2960,21 @@ public final class SkyTerrain implements DensityFunction {
             monumentChance = Params.num(mon, "chance", 0.17);
             monumentMinDepth = Params.num(mon, "minDepth", 20.0);
             // Lake chains: links between neighbouring lake islands; off unless the settings have a "chains" object (and rivers).
+            // Seas (isSea); off unless the settings have a "seas" object. "skip" lists island cells, as [x, z] pairs,
+            // that never get one: in a world that already has land, the cells whose sea would change terrain next to
+            // chunks that exist (tools/tests/sea_sites.py works them out).
+            JsonObject sea = o.has("seas") ? o.getAsJsonObject("seas") : null;
+            seaChance = sea == null ? 0 : Params.num(sea, "chance", 0.004);
+            seaRadius = Params.num(sea, "radius", maxRadius * 1.25);
+            seaDepth = Params.num(sea, "depth", 40);
+            seaWidth = Params.num(sea, "width", 0.9);
+            // The share of seas with a Sunken City in place of a monument (citySite). Like a monument's chance, don't
+            // lower it once cities exist: a sea that drops out keeps its city, but /locate stops finding it. Without
+            // Cataclysm in the pack set it to 0, or those seas have neither.
+            cityChance = Params.num(sea, "cities", 0.5);
+            if (sea != null && sea.has("skip")) {
+                for (JsonElement e : sea.getAsJsonArray("skip")) seaSkip.add(cellKey(e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsInt()));
+            }
             JsonObject chn = o.has("chains") ? o.getAsJsonObject("chains") : null;
             chainChance = chn == null || rv == null ? 0 : Params.num(chn, "chance", 0.8);
             chainDistrict = Params.num(chn, "district", 0.4);
@@ -2726,13 +3006,13 @@ public final class SkyTerrain implements DensityFunction {
             // biggest island's reach (lobes reach 1.6 r out, main islands grow up to 1.25x in big regions), plus the
             // shared warp. The ley pull moves ley islands and islets up to one of their own cells, so those add a cell.
             double mainShape = 1.6 * Math.sqrt(1.0 + elongation);
-            search = (int) Math.ceil((reach(maxRadius * 1.25, mainShape, 1.0) + sharedRoom()) / cell);
+            search = (int) Math.ceil((reach(Math.max(maxRadius * 1.25, seaRadius), mainShape, 1.0) + sharedRoom()) / cell);
             double pullRoom = leySpacing > 0 ? 1.0 : 0.0;
             double leyShape = 1.6 * Math.sqrt((1.0 + elongation) * (1.0 + leyStretch));
             leySearch = (int) Math.ceil((reach(leyMaxRadius, leyShape, 1.0) + sharedRoom()) / leyCell + pullRoom);
             pepperSearch = (int) Math.ceil((reach(pepperMaxRadius, mainShape, 1.0) + sharedRoom()) / pepperCell + pullRoom);
             // The islet coast query looks further: as far as the clustering band reaches.
-            coastSearch = (int) Math.ceil((reach(maxRadius * 1.25, mainShape, coastBand()) + sharedRoom()) / cell);
+            coastSearch = (int) Math.ceil((reach(Math.max(maxRadius * 1.25, seaRadius), mainShape, coastBand()) + sharedRoom()) / cell);
             leyCoastSearch = (int) Math.ceil((reach(leyMaxRadius, leyShape, coastBand()) + sharedRoom()) / leyCell + pullRoom);
         }
 
@@ -2756,6 +3036,10 @@ public final class SkyTerrain implements DensityFunction {
         /** The farthest the shared warp can move a point. */
         double sharedRoom() {
             return Math.sqrt(2.0) * NOISE_MAX * sharedWarp;
+        }
+
+        static long cellKey(int cellX, int cellZ) {
+            return (long) cellX << 32 | cellZ & 0xFFFFFFFFL;
         }
     }
 }

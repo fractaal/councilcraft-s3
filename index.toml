@@ -6949,12 +6949,64 @@ file = "global_packs/optional_data/Aero Mainlands/pack.mcmeta"
 hash = "019bb257ba7e2eb1de470d825cffc2bdb1860d04f61ae356604325baf1858e0f"
 
 [[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/beachparty/worldgen/placed_feature/sandwaves.json"
+hash = "d7a6f592c8f92ac21c39c59155d9ed646a695b5a8a476a02086f2ae325df3038"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/cataclysm/worldgen/structure/acropolis.json"
+hash = "34c76b5dd16733a88a6db476f3c791a096e1885349f162a878a1c6b89837d3e4"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/dustydecorations/worldgen/placed_feature/ore_marine_fossil.json"
+hash = "7e6a92d1daf2dd73781163488a63b26bac26bbfc1d28dcac7f7963d84b54ea3b"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/dustydecorations/worldgen/placed_feature/ore_marine_fossil_buried.json"
+hash = "90084d76e6891f888155ac1487e817126509dfcabef3373dfd42c12270a4a5ed"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/dustydecorations/worldgen/placed_feature/sus_seaglass_gravel.json"
+hash = "10d49788ba7abd6bbff78c0fac1820d51e7ddb9d749260ab8b3c6f359bf8bf97"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/dustydecorations/worldgen/placed_feature/sus_seaglass_sand.json"
+hash = "d91fd738485cb3bf5c8e934c96bdfb5f035cd2514c165857ded6bb24bdeefd1c"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/expandeddelight/worldgen/placed_feature/salt_ore.json"
+hash = "8322283e0996c87ce30f44111766ebe496b4140da06a0a9616eba0dcf0948d16"
+
+[[files]]
 file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/dimension_type/overworld.json"
 hash = "4affe07f79e488d1d0e04f2987df0316a3ed0e1e1fabb7faeac14e6e3f70ec5b"
 
 [[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/tags/worldgen/biome/has_structure/shipwreck.json"
+hash = "38186ad5e4b54e4d7f5b0f976dc57a5a642633ec9ab0d0c26dcc0f4bb9b62df1"
+
+[[files]]
 file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/worldgen/noise_settings/overworld.json"
 hash = "4458f3a0449510b34ebc2e100fb969030e840614b3ddd38fc6523534252a8708"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/worldgen/placed_feature/blue_ice.json"
+hash = "05ea6378aab41626366b50d6f664f96cbba1e70712e65bc0b160d96d9419a57a"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/worldgen/placed_feature/iceberg_blue.json"
+hash = "f6da047d403483682d0a64ec5b4d04bee590a182c021dc4e4647227660fa00b5"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/worldgen/placed_feature/iceberg_packed.json"
+hash = "191d1dfaf3e2218aee871d199308474a544fdb69724f1e6c2116357c0914de21"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/minecraft/worldgen/structure/shipwreck.json"
+hash = "50734957715c584a858fe805d4e39ad8cdbf419643c0940ed11277cf5a7127f4"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/nova_structures/worldgen/structure/trident_trial_monument.json"
+hash = "656f5f07a4ee69afc5958d48ac044947702d171c8ccff4a1d8d8772e384ee978"
 
 [[files]]
 file = "global_packs/optional_data/Aero Sky Islands/data/oritech/worldgen/placed_feature/oil_spring.json"
@@ -6995,6 +7047,10 @@ hash = "4f340883aff25c6e1b7374dff3484df5672c66c5608938a9b1b8a50dcfdae01e"
 [[files]]
 file = "global_packs/optional_data/Aero Sky Islands/data/skyislands/worldgen/placed_feature/banks.json"
 hash = "466e016991e7767e305bc5ad4d97cf950e02b8a659a144c2e31177ea0220cee5"
+
+[[files]]
+file = "global_packs/optional_data/Aero Sky Islands/data/skyislands/worldgen/structure_set/shipwrecks.json"
+hash = "6e502be5de2cc130ddae2c3555ae9b5ea142e9023b4d15f0b45c127c0117aa50"
 
 [[files]]
 file = "global_packs/optional_data/Aero Sky Islands/pack.mcmeta"
@@ -7286,7 +7342,7 @@ hash = "0e9a12d15280d1a6e9ff87887d4c1d7ec1a41c844d447e37266edfcc90a8a417"
 
 [[files]]
 file = "global_packs/required_data/Aero Island Structures/data/aero_islands/tags/worldgen/structure/fixed_height.json"
-hash = "35ce31d6725a73e851312298886ce80150507dd6e413647fee46b6399b3c91f7"
+hash = "42f3d98ace528559f755b5d2804989573899b38a051cf2562b4a6abd552503a3"
 
 [[files]]
 file = "global_packs/required_data/Aero Island Structures/data/aero_islands/tags/worldgen/structure/underground.json"
