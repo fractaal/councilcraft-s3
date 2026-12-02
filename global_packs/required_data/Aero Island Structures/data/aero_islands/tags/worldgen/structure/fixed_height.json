@@ -26,10 +26,6 @@
       "required": false
     },
     {
-      "id": "nova_structures:trident_trial_monument",
-      "required": false
-    },
-    {
       "id": "nova_structures:witch_villa",
       "required": false
     },
