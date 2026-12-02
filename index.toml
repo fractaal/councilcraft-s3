@@ -12233,6 +12233,10 @@ file = "resourcepacks/Beyond Mines Resources.zip"
 hash = "868e35e9750dc774c5d530001b671beb15c25c62bc46cf11e1674b1a4e31a6e5"
 
 [[files]]
+file = "resourcepacks/CouncilCraft Low VRAM.zip"
+hash = "eed362fff5fab911effc8991462569f51b921eca8871e677c8e8a3f7183506f7"
+
+[[files]]
 file = "resourcepacks/CreateSophiStorage.zip"
 hash = "cea881b7e94723237391ef5075afc68e15bad74d124bb98220804fed1d48e580"
 
