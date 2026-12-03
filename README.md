@@ -78,6 +78,27 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Compact Crafting's block search (1.5.1+sky.27, 2026-12-03)
+
+Compact Crafting 4.0.1 asks, for every block that is broken or placed, whether a crafting field guards it. It looked for
+the field's projectors by reading about 16,000 blocks around the change, and only then asked whether any field held it.
+A live nuke (2026-12-03) spent 86% of its freeze there, 5 and a half minutes. The optional mixin
+`CompactFieldSearchMixin` in `skyislands` asks the world's active fields first, and leaves the original to run whenever a
+field holds the block, so fields behave as before.
+
+Lab, one Oritech low-yield nuke on a block of stone built the same way each time (a nuke's shape is random):
+
+| | Old jar (`b61ffd21`) | With the mixin (`f519eeae`) |
+|---|---|---|
+| Stone destroyed | 102,255 | 85,158 |
+| Time behind, all told | 180 s | 37 s |
+| Longest freeze | 50 s | 10 s |
+| Time per block of stone | 1.8 ms | 0.4 ms |
+
+With a field in the lab, both jars: a turtle digs inside an idle field, can't inside one that is crafting ("Cannot break
+protected block"), can outside it, and a cube broken by that dig no longer crafts. If a Compact Crafting update moves
+`FieldHelper.checkBlockPlacement`, the mixin stops applying and the old search comes back.
+
 ## What changed in 1.5.1+sky.10 (2026-11-16)
 - **Fractal's Peripherals added** (`mods/fractals-peripherals-1.21.1-0.3.3.jar`, on both sides). Screens that a ComputerCraft computer draws on, built from the mod's monitor blocks: several stacked layers with their own opacity, and pictures and clips shown by id, which each player's game downloads for itself (from the Minecraft server's own file server since 0.4.0, from the CouncilCraft website before). Speakers that play sounds the same way, on up to eight channels each (music and an announcement at once), with all speakers playing a sound kept in step and each heard from its own place. 0.3.2 replaced 0.3.1, 0.3.0, 0.2.0 and 0.1.0 here before any of them was released: 0.3.1 made speakers work on a Sable airship, and 0.3.2 fixes a fault that used up the game's sound channels. It is Ben's fork of Tom's Peripherals; the source, the Lua calls and what was tested are in the private repo `fractaal/toms-peripherals-councilcraft` (`councilcraft/README.md`). Screens are self-lit, like a ComputerCraft monitor. 0.3.3 (2026-11-17, the day 0.3.2 went live) gives speakers Sound Physics Remastered's reverb, which they had none of, and makes a speaker fall silent when its last computer is disconnected. A game on 0.3.2 can still join a 0.3.3 server; a game on 0.3.3 hears no speakers on a 0.3.2 server, so the server is updated first. 0.4.0 (2026-11-23) makes the mod keep its own files: the server holds a content store and serves it to players' games itself, a program adds its own pictures and sounds with `fp.put`, and the website is just one service that uploads into it. `fp.list` is gone; a program asks the website for a board's list itself, with a token from `fp.attest`. Nothing a game runs changed, so a 0.3.3 game joins a 0.4.0 server and shows and plays everything (tried in the rig on 2026-11-23); the server went first that day and the pack followed. 0.5.0 (2026-11-23, pack 1.5.1+sky.13) fixes the drawing calls: colours with alpha that blend (`0xRRGGBB` is still solid), everything cut off at a screen's edges instead of raising an error, one `drawText` with size, padding, rotation and unicode options in place of `drawTextSmart` and `drawTextRotated`, and the rest in the mod's README under "Drawing". It also stops a screen throwing errors and freezing when the monitor that holds its GPU is broken, and removes the GPU block and its two chips: a placed one becomes air, the one in the world then being on fractal's airship. Games and the server must both have 0.5.0, so it went out in one sitting. 0.5.1 (2026-12-01, pack 1.5.1+sky.21) stops a clip shown on two layers at once flashing back to its first frame each time it moves on, which made otenlamiughh's screen jitter (`sign.lua` with one background keeps that clip on a hidden layer); it changes only what a game draws, so a 0.5.1 game joins the 0.5.0 server and the server's jar can wait.
 - **To put pictures on a wall:** build a flat rectangle of its monitors, put a ComputerCraft computer against any of them, and on the computer run `wget https://councilcraft.filmic.dev/slideshow.lua` and then `slideshow <board name>`. Boards are made on the website, under Updraft Outdoor.
