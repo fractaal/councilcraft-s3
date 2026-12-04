@@ -11372,6 +11372,11 @@ hash = "f978224776c543bba4eda79ab3352f00b9eafd72e24167474775e2c130527313"
 metafile = true
 
 [[files]]
+file = "mods/more-relics.pw.toml"
+hash = "8debc599e387b9d8e931cb0d026d5898fce82bbb94e632bca7f45b6118434695"
+metafile = true
+
+[[files]]
 file = "mods/mossylib.pw.toml"
 hash = "ef8e9f48c234fbdadc2bb011ea670248688dda9730f30f13ff5a52fb8a04fb76"
 metafile = true
@@ -11708,12 +11713,27 @@ metafile = true
 
 [[files]]
 file = "mods/relics-mod.pw.toml"
-hash = "98ae27f0381f08ada1be2336d2afc106d8cfa99057e6262556570e5877d9b094"
+hash = "4e7957a021038ebf5a82186e96a173479bfb91b87a369db382d5957007fb9cfd"
+metafile = true
+
+[[files]]
+file = "mods/relics-sable-compat.pw.toml"
+hash = "b766a7605a8e36c7bec0b7edca85f028b03188cc067841ab13b848b4fb1df177"
 metafile = true
 
 [[files]]
 file = "mods/reliquary-reincarnations.pw.toml"
 hash = "4bb7d92ddd55d97c758ce5362178f4203e99f4f7f3d7f2812f8d0b6d864b9cb4"
+metafile = true
+
+[[files]]
+file = "mods/reliquified-artifacts.pw.toml"
+hash = "ec43f8771db8f39c8fda5def51c7d075ef6c7a2a4b17279267490f7eb5cb0255"
+metafile = true
+
+[[files]]
+file = "mods/reliquified-irons-spells-n-spellbooks.pw.toml"
+hash = "84920850461055507544985945f445e6e992f663c8392f91639f49eab2aa380e"
 metafile = true
 
 [[files]]
@@ -11793,7 +11813,7 @@ metafile = true
 
 [[files]]
 file = "mods/shatterbyte-lib.pw.toml"
-hash = "3f552bbdc42f07fd7d5695ced1d27d774af63cff5460be45817939e5f8e4f9de"
+hash = "3a181c58191972f82c8d5b4f364d206da330acccc0fc4d3a4706d791e3cff7b1"
 metafile = true
 
 [[files]]
