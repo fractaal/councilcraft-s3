@@ -17,6 +17,12 @@
       "valid_soil_types": [
         "bonsaitrees4:dirt"
       ]
+    },
+    "meadow:pine_sapling": {
+      "model": "aero_bonsai:meadow_pine"
+    },
+    "meadow:yellow_pine_sapling": {
+      "model": "aero_bonsai:meadow_yellow_pine"
     }
   }
 }

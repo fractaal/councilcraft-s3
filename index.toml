@@ -7070,7 +7070,7 @@ hash = "c9d031b0ddd6d381a49db7854dc75b6b292e5af20b907df8e2c49215bbc38db8"
 
 [[files]]
 file = "global_packs/required_data/Aero Bonsai Plants/data/bonsaitrees4/data_maps/item/bonsai.json"
-hash = "968a8db00323ac831e28511ca83967f2687f5964fc17f9acd2d34e75f61b9ed4"
+hash = "0cb2e345799d9724fda4f0154e00a8fb745646b97d9a52a93f13c4396efa95f9"
 
 [[files]]
 file = "global_packs/required_data/Aero Bonsai Plants/data/bonsaitrees4/loot_table/bonsai/aero_bonsai/cactus.json"
@@ -7081,12 +7081,20 @@ file = "global_packs/required_data/Aero Bonsai Plants/data/bonsaitrees4/loot_tab
 hash = "ea8157b3f990a31736eff20e7aff26425dc169fb41315ca33dd161f1d67518e7"
 
 [[files]]
+file = "global_packs/required_data/Aero Bonsai Plants/data/bonsaitrees4/loot_table/bonsai/aero_bonsai/meadow_pine.json"
+hash = "61ddb85108a1dd4208997fe11eb77fc35430e23ea8a506984274eb3915edf038"
+
+[[files]]
+file = "global_packs/required_data/Aero Bonsai Plants/data/bonsaitrees4/loot_table/bonsai/aero_bonsai/meadow_yellow_pine.json"
+hash = "8bd8b49ede15380948c9928a7d276d9d3f59dbff4a1cf529804724756d2197de"
+
+[[files]]
 file = "global_packs/required_data/Aero Bonsai Plants/data/bonsaitrees4/loot_table/bonsai/aero_bonsai/sugar_cane.json"
 hash = "69a38c258d86b6bff64903c41e6d7ed8c1285f1edf1fbdad559ee1a3529be66a"
 
 [[files]]
 file = "global_packs/required_data/Aero Bonsai Plants/pack.mcmeta"
-hash = "4e3438553346e82e0b982a477146cd71b5b0f912f32af158689a62729a5136d3"
+hash = "6de63ab677773bbf95339f7b121c6a49f852516f99578e959d906bac23ddbdfd"
 
 [[files]]
 file = "global_packs/required_data/Aero Chipped Pine/data/chipped/tags/item/spruce_door.json"
@@ -8558,12 +8566,20 @@ file = "global_packs/required_resources/Aero Bonsai Models/assets/bonsaitrees4/m
 hash = "fdbe8a6eb636365f86c463aac1071e00586c7f9021aa2250b51a65b3278baf59"
 
 [[files]]
+file = "global_packs/required_resources/Aero Bonsai Models/assets/bonsaitrees4/models/multiblock/aero_bonsai/meadow_pine.json"
+hash = "bc472a0281c7078268fb518b633f5dfa4dba8ea02d4611c73cb2bed4be0b413c"
+
+[[files]]
+file = "global_packs/required_resources/Aero Bonsai Models/assets/bonsaitrees4/models/multiblock/aero_bonsai/meadow_yellow_pine.json"
+hash = "c899271fcb6e6a13c65c617878c26e3d5ad5d9874695942b7d370502cc87a344"
+
+[[files]]
 file = "global_packs/required_resources/Aero Bonsai Models/assets/bonsaitrees4/models/multiblock/aero_bonsai/sugar_cane.json"
 hash = "fad1683fb7ed9ef420e1d4f9e79b8a885a908d088d2aca86fa560450ef5a2c8f"
 
 [[files]]
 file = "global_packs/required_resources/Aero Bonsai Models/pack.mcmeta"
-hash = "35d991e149b2879897677ec63aa08816aa60ad4ff662cb5dde8b30fb8be95cea"
+hash = "ba5fcbf14d138bba794f4a8da6da36d289916851ef7a05a5b12976b5c71b7435"
 
 [[files]]
 file = "global_packs/required_resources/Aero Combat/assets/aero_combat/lang/en_us.json"
