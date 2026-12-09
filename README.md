@@ -78,6 +78,24 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Memory Tweaks: bundled jars read from disk, smaller Voxy caches (1.5.1+sky.32, 2026-12-09)
+
+Client memory. Nothing changes on the server. In a heap dump of the full pack after the same tour as sky.31's, live
+heap was 287 MB lower than with sky.31 (4,327 MB to 4,040 MB):
+
+- **Bundled jars read from disk** (`nestedJarsOnDisk`, which replaces `shareNestedJars`). The JDK reads a jar that sits
+  inside another mod's jar whole into memory, once for each of NeoForge's layers; sharing the copies still left 190 MB.
+  Memory Tweaks now writes each one to `memtweaks/nested-jars` in the game folder (289 files, 191 MB on disk) and points
+  the readers at those files, so none stays in memory. A file is checked against the jar each launch and rewritten if
+  it differs; files from older mod versions are deleted. A full resource reload (F3+T) after the move logged the same
+  errors as one without it.
+- **Voxy section cache 512** (was 1024; Voxy's own is 2048): 258 MB to 130 MB. Voxy reads sections back from its own
+  database more often when you turn back toward terrain you've left; how that feels hasn't been tried on a slow disk.
+- **Voxy spare section arrays 64** (Voxy's own is 400): at most 16 MB instead of 100 MB of emptied arrays kept for reuse.
+
+The two Voxy settings are now in a `[voxy]` section of `config/memtweaks-client.toml`. NeoForge drops the old
+`voxySectionCacheSize` key at the next launch, so every player gets 512, including anyone who had set their own size.
+
 ## Memory Tweaks lets go of Mekanism's model event (1.5.1+sky.31, 2026-12-09)
 
 Memory Tweaks' lazy model replacement (`lazyModelReplaceAll`) keeps each mod's model-wrapping function so it can apply

@@ -10,6 +10,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.fml.loading.FMLPaths;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.util.Unit;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -35,7 +36,8 @@ public final class MemTweaks {
     /** memtweaks-client.toml. The pack doesn't ship this file, so a player's own value survives pack updates. */
     static final ModConfigSpec SPEC;
     static final ModConfigSpec.IntValue VOXY_SECTION_CACHE;
-    static final ModConfigSpec.BooleanValue SHARE_NESTED_JARS;
+    static final ModConfigSpec.IntValue VOXY_SPARE_SECTION_ARRAYS;
+    static final ModConfigSpec.BooleanValue NESTED_JARS_ON_DISK;
     static final ModConfigSpec.BooleanValue ENTITY_TEXTURES_OUT_OF_BLOCK_ATLAS;
     static final ModConfigSpec.BooleanValue SHARE_IDENTICAL_QUADS;
     static final ModConfigSpec.BooleanValue REUSE_MODEL_LOCATION_LIST;
@@ -46,16 +48,23 @@ public final class MemTweaks {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        b.push("voxy");
         VOXY_SECTION_CACHE = b.comment(
                 "How many recently used world sections Voxy keeps in memory after it is done with them.",
-                "Each one is about 262 KB of heap, so 1024 is about 270 MB and 2048 about 540 MB.",
-                "Voxy's own choice is 2048. Larger means fewer reloads from disk when you turn back; smaller saves memory.",
+                "Each one is about 262 KB of heap, so 512 is about 135 MB and Voxy's own 2048 about 540 MB.",
+                "Larger means fewer reloads from disk when you turn back; smaller saves memory.",
                 "Read when you join a world, so rejoin after changing it.")
-                .defineInRange("voxySectionCacheSize", 1024, 64, 65536);
-        SHARE_NESTED_JARS = b.comment(
-                "Jars bundled inside other mods' jars are held in memory up to three times over.",
-                "This keeps one copy of each and frees the rest (about 350 MB in this pack). Applies at the next launch.")
-                .define("shareNestedJars", true);
+                .defineInRange("sectionCacheSize", 512, 64, 65536);
+        VOXY_SPARE_SECTION_ARRAYS = b.comment(
+                "How many emptied 256 KB section arrays Voxy keeps to reuse, instead of letting them go.",
+                "Voxy's own is 400 (100 MB). With fewer, Voxy makes a new array when none is kept.")
+                .defineInRange("spareSectionArrays", 64, 0, 65536);
+        b.pop();
+        NESTED_JARS_ON_DISK = b.comment(
+                "Jars bundled inside other mods' jars are read whole into memory (about 190 MB in this pack).",
+                "This writes each one to memtweaks/nested-jars in the game folder and reads it from there instead.",
+                "Applies at the next launch.")
+                .define("nestedJarsOnDisk", true);
         ENTITY_TEXTURES_OUT_OF_BLOCK_ATLAS = b.comment(
                 "The Grappling Hook mod's atlas file pulls every mod's entity textures into the block atlas,",
                 "which doubles it to 16384x8192. This keeps only that mod's own hook and rope textures there.",
@@ -135,10 +144,10 @@ public final class MemTweaks {
         }
     }
 
-    private static void onLoadComplete(FMLLoadCompleteEvent event) { shareNestedJars("load complete"); }
+    private static void onLoadComplete(FMLLoadCompleteEvent event) { nestedJarsToDisk("load complete"); }
 
     private static void onWorldJoin(ClientPlayerNetworkEvent.LoggingIn event) {
-        shareNestedJars("world join");
+        nestedJarsToDisk("world join");
         LOG.info("Baked quads at world join: {}", QuadShare.stats());
     }
 
@@ -150,20 +159,20 @@ public final class MemTweaks {
         });
     }
 
-    private static void shareNestedJars(String when) {
+    private static void nestedJarsToDisk(String when) {
         Thread t = new Thread(() -> {
             try {
-                if (!SHARE_NESTED_JARS.get()) return;
+                if (!NESTED_JARS_ON_DISK.get()) return;
                 // The mods' own file systems, in case their providers aren't among the JVM's installed ones.
                 List<FileSystemProvider> providers = new ArrayList<>();
                 ModList.get().getModFiles().forEach(f -> providers.add(f.getFile().getSecureJar().getRootPath().getFileSystem().provider()));
-                JarShare.Result r = JarShare.run(providers);
-                LOG.info("Nested jars at {}: {} held in memory, {} duplicate copies shared, {} MB freed",
-                        when, r.inMemoryJars(), r.shared(), r.bytesFreed() / 1_000_000);
+                NestedJars.Result r = NestedJars.run(providers, FMLPaths.GAMEDIR.get().resolve("memtweaks").resolve("nested-jars"));
+                LOG.info("Nested jars at {}: {} were read into memory, {} now read from disk, {} MB freed",
+                        when, r.inMemory(), r.moved(), r.bytesFreed() / 1_000_000);
             } catch (Throwable e) {
                 LOG.warn("Nested jars at {}: left untouched ({})", when, e.toString());
             }
-        }, "memtweaks-jar-share");
+        }, "memtweaks-nested-jars");
         t.setDaemon(true);
         t.start();
     }
@@ -250,6 +259,15 @@ public final class MemTweaks {
 
     public static void logEntityAtlasSource(int kept) {
         LOG.info("Block atlas: the whole-folder 'entity' source is limited to the Grappling Hook mod's own {} textures", kept);
+    }
+
+    /** Called from the Voxy hook each time a section array is let go, with Voxy's own limit; returns the limit to use. */
+    public static int voxySpareSectionArrays(int voxyChoice) {
+        try {
+            return VOXY_SPARE_SECTION_ARRAYS.get();
+        } catch (RuntimeException e) {
+            return voxyChoice;
+        }
     }
 
     /** Called from the Voxy hook with the size Voxy picked; returns the size to use instead. */
