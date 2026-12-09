@@ -78,6 +78,34 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Low VRAM pack keeps plain blocks sharp (1.5.1+sky.34, 2026-12-10)
+
+sky.33's Low VRAM pack capped every block and item image at 32 px. A connected-texture sheet holds many block faces in
+one image, so Create's andesite casing, Rechiseled's patterns and the like went to 4 px per face (Ben saw it in his
+builds). Fixing only that left the atlas at 8192x8192, because nearly all of the saving came from shrinking textures
+below 16 px per face. So the pack now decides by how many texture pixels land on one block face, read from the mods'
+block and item models, and follows Ben's rule (2026-12-09): a plain block is recognised by its texture and a modelled
+block by its shape, so plain blocks never go below 16 px per face and models give up detail first.
+
+| Kind | Textures | Atlas pixels before | After |
+|---|---|---|---|
+| Plain blocks: textures that cover whole block faces; high-res ones come down to 32 px per face | 25,311 | 8.4 M | 6.7 M |
+| Connected-texture sheets and Chipped's connected tiles: never shrunk | 12,596 | 12.4 M | 12.4 M |
+| Model textures: machines, furniture, and textures drawn by code, which are taken to be 16 px per face; down to 4 px per face | 10,310 | 27.2 M | 4.6 M |
+| Items: capped at 32 px | 11,672 | 6.0 M | 3.8 M |
+
+54.0 M pixels to 27.5 M, and the game builds an 8192x4096 atlas (Ben's game and the test client both logged it): about
+170 MiB less video memory and 128 MB less heap (Voxy's copy of the atlas) than without the pack. Images stay multiples of
+16, so the atlas keeps its 4 mipmap levels and Create's machines, mostly 16 px images already, don't change. What does
+change, at 4 px per face: Oritech's machines, Handcrafted's furniture, Simple Hats, Cluttered, Steam 'n' Rails' bogeys,
+and a few screens and text atlases drawn by code (Bits 'n' Bobs' nixie letters, Mekanism's digital miner screen). Ben
+auditioned it in his own game and found the models fine at 4 px. 8 px per face for models would not fit 8192x4096
+(32.7 M pixels; 28.8 M already didn't).
+
+**Rebuild it whenever mods with block or item textures are added**, or their textures stay full size:
+`python3 -I tools/lowvram/make.py <a folder of the pack's mod jars> <the Minecraft 1.21.1 client jar> "resourcepacks/CouncilCraft Low VRAM.zip"`.
+Its last line gives the atlas pixels; above about 28 M the game falls back to 8192x8192 and the pack saves nothing.
+
 ## Low VRAM pack on by default, lighter Iron's Spells pages in JEI (1.5.1+sky.33, 2026-12-09)
 
 Client memory. Nothing changes on the server. In a heap dump of the full pack after the same tour as sky.31's, live
@@ -89,8 +117,7 @@ heap was 291 MB lower than with sky.32 (4,040 MB to 3,749 MB):
   touches the list again, so turning the pack off in Options > Resource Packs keeps it off. With it, the block atlas is
   8192x4096 instead of 8192x8192: half the atlas's video memory, and Voxy's copy of the atlas on the heap went from
   293 MB to 165 MB. The pack was rebuilt from the current mods (2,699 textures shrunk, 54.0 to 22.4 million atlas
-  pixels). **Rebuild it whenever mods with block or item textures are added** (`python3 -I tools/lowvram/make.py
-  <a folder of the pack's mod jars> "resourcepacks/CouncilCraft Low VRAM.zip"`), or their textures stay full size.
+  pixels). sky.34 changed how it decides what to shrink, and the rebuild command is there.
 - **Iron's Spells' Imbue pages in JEI list each spell once** (`jeiImbueLowestLevelOnly`). Each of the 270 Arcane Anvil
   Imbue pages (one per imbuable item) listed every spell at every level, about 2,000 scrolls and 2,000 imbued items,
   all kept by JEI. Now each spell appears once, at its lowest level: Iron's Spells' JEI data went from 177 MB to 45 MB.
