@@ -5,7 +5,7 @@ license="All Rights Reserved"
 modId="memtweaks"
 version="1.0.0"
 displayName="Memory Tweaks"
-description="Client-side memory settings for the pack: a configurable size for Voxy's world section cache, one in-memory copy of each bundled jar instead of three, and a block atlas without other mods' entity textures."
+description="Client-side memory settings for the pack: smaller Voxy caches, bundled jars read from disk instead of memory, a block atlas without other mods' entity textures, shared model faces, lighter Iron's Spells Imbue pages in JEI, and the Low VRAM resource pack turned on once."
 displayTest="IGNORE_ALL_VERSION"
 [[mixins]]
 config="memtweaks.mixins.json"
@@ -21,6 +21,9 @@ config="memtweaks.modernfix.mixins.json"
 # Optional hook into Entity Model Features; skipped when it is absent.
 [[mixins]]
 config="memtweaks.emf.mixins.json"
+
+[[mixins]]
+config="memtweaks.ironsspellbooks.mixins.json"
 [[dependencies.memtweaks]]
 modId="neoforge"
 type="required"

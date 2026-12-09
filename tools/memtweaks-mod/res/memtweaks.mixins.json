@@ -9,7 +9,8 @@
     "SimpleBakedModelMixin",
     "ModelBakeryAccessor",
     "ModelBakeryLazyFilesMixin",
-    "GameRendererBannerMixin"
+    "GameRendererBannerMixin",
+    "OptionsLowVramMixin"
   ],
   "injectors": {
     "defaultRequire": 0

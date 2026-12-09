@@ -44,6 +44,7 @@ public final class MemTweaks {
     static final ModConfigSpec.BooleanValue LAZY_MODEL_REPLACE_ALL;
     static final ModConfigSpec.BooleanValue LAZY_MODEL_FILE_ENTRIES;
     static final ModConfigSpec.BooleanValue TRUST_EMF_FOLDER_LISTING;
+    static final ModConfigSpec.BooleanValue JEI_IMBUE_LOWEST_LEVEL_ONLY;
     static final ModConfigSpec.BooleanValue STARTUP_BANNER;
 
     static {
@@ -99,6 +100,11 @@ public final class MemTweaks {
                 "about each model file it didn't find there (about two seconds per load). This takes the listing's word",
                 "for it. Turn it off if a custom entity model from a resource pack stops showing.")
                 .define("trustEmfFolderListing", true);
+        JEI_IMBUE_LOWEST_LEVEL_ONLY = b.comment(
+                "Iron's Spells' Arcane Anvil 'Imbue' pages in JEI list every spell at every level for each of about 270 items,",
+                "and JEI keeps all of it in memory (about 175 MB in this pack). This lists each spell once, at its lowest level.",
+                "Looking up a higher-level scroll or imbued item no longer finds the Imbue page. Applies when you next join a world.")
+                .define("jeiImbueLowestLevelOnly", true);
         STARTUP_BANNER = b.comment(
                 "Shows \"fractalWARP STARTUP BOOST 9000 ACTIVE\" on the first loading screen, and how long the start took on",
                 "the menu for a few seconds afterwards, when the pack's startup agent (mods/startupfix) is active.",
@@ -259,6 +265,23 @@ public final class MemTweaks {
 
     public static void logEntityAtlasSource(int kept) {
         LOG.info("Block atlas: the whole-folder 'entity' source is limited to the Grappling Hook mod's own {} textures", kept);
+    }
+
+    /** Called from the Iron's Spells hook while JEI loads recipes. Before the config has loaded, the default (on) applies. */
+    public static boolean jeiImbueLowestLevelOnly() {
+        try {
+            return JEI_IMBUE_LOWEST_LEVEL_ONLY.get();
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    public static void logLowVramPack() {
+        LOG.info("Low VRAM resource pack: turned on once; turning it off in Resource Packs keeps it off");
+    }
+
+    public static void warnLowVramPack(Throwable e) {
+        LOG.warn("Low VRAM resource pack: not turned on, will try again next launch ({})", e.toString());
     }
 
     /** Called from the Voxy hook each time a section array is let go, with Voxy's own limit; returns the limit to use. */

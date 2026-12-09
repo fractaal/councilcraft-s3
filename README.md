@@ -78,6 +78,24 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Low VRAM pack on by default, lighter Iron's Spells pages in JEI (1.5.1+sky.33, 2026-12-09)
+
+Client memory. Nothing changes on the server. In a heap dump of the full pack after the same tour as sky.31's, live
+heap was 291 MB lower than with sky.32 (4,040 MB to 3,749 MB):
+
+- **The "CouncilCraft Low VRAM" resource pack is on for everyone** (Ben, 2026-12-09: on by default, and players who
+  don't like the blurrier textures turn it off themselves). Memory Tweaks adds it to a game's resource packs once, at
+  the first launch that has it, saves the options and writes `memtweaks/low-vram-pack-turned-on`; after that it never
+  touches the list again, so turning the pack off in Options > Resource Packs keeps it off. With it, the block atlas is
+  8192x4096 instead of 8192x8192: half the atlas's video memory, and Voxy's copy of the atlas on the heap went from
+  293 MB to 165 MB. The pack was rebuilt from the current mods (2,699 textures shrunk, 54.0 to 22.4 million atlas
+  pixels). **Rebuild it whenever mods with block or item textures are added** (`python3 -I tools/lowvram/make.py
+  <a folder of the pack's mod jars> "resourcepacks/CouncilCraft Low VRAM.zip"`), or their textures stay full size.
+- **Iron's Spells' Imbue pages in JEI list each spell once** (`jeiImbueLowestLevelOnly`). Each of the 270 Arcane Anvil
+  Imbue pages (one per imbuable item) listed every spell at every level, about 2,000 scrolls and 2,000 imbued items,
+  all kept by JEI. Now each spell appears once, at its lowest level: Iron's Spells' JEI data went from 177 MB to 45 MB.
+  Looking up (U or R) a higher-level scroll or an item imbued at a higher level no longer finds the Imbue page.
+
 ## Memory Tweaks: bundled jars read from disk, smaller Voxy caches (1.5.1+sky.32, 2026-12-09)
 
 Client memory. Nothing changes on the server. In a heap dump of the full pack after the same tour as sky.31's, live

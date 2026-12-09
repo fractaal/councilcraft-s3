@@ -11276,7 +11276,7 @@ metafile = true
 
 [[files]]
 file = "mods/memtweaks-1.0.0.jar"
-hash = "3800d9bd90bc5303d33d357e9a78b1fecfcb5a91f9bbe35f1a75286063db403f"
+hash = "117aadeb8dc474d8814d17e1fb3f89cb413a9863185c86420a6e38313c67074c"
 
 [[files]]
 file = "mods/mezzconfig.pw.toml"
@@ -12305,7 +12305,7 @@ hash = "868e35e9750dc774c5d530001b671beb15c25c62bc46cf11e1674b1a4e31a6e5"
 
 [[files]]
 file = "resourcepacks/CouncilCraft Low VRAM.zip"
-hash = "eed362fff5fab911effc8991462569f51b921eca8871e677c8e8a3f7183506f7"
+hash = "8b24ece58c681faf911ed22fef241df025778fbedfd56ad5b1b5010ec097368c"
 
 [[files]]
 file = "resourcepacks/CreateSophiStorage.zip"

@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "memtweaks.mixin.ironsspellbooks",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ArcaneAnvilJeiRecipeMixin"],
+  "injectors": {"defaultRequire": 0}
+}
