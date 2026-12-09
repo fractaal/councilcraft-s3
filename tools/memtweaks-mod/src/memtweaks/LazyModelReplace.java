@@ -3,12 +3,16 @@ package memtweaks;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 
@@ -21,10 +25,15 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
  * ModernFix's own integration hook. Models that already exist when replaceAll is called (ones baked up front,
  * ones another mod put into the registry, and ones baked earlier in the same event) are still replaced on
  * the spot, the way ModernFix does it, because they never pass through that hook again.
+ *
+ * A kept function can hold on to its event, and through it to ModernFix's set of every model location (Mekanism's
+ * does: 107 MB in this pack). Once the model events are over nothing else reads that set, so it is emptied then.
+ * A kept function that asks its event's model map for its keys after that sees none; looking up a model still works.
  */
 public final class LazyModelReplace {
     private static final List<BiFunction<? super ModelResourceLocation, ? super BakedModel, ? extends BakedModel>> deferred = new CopyOnWriteArrayList<>();
     private static final Set<ModelResourceLocation> bakedDuringEvent = ConcurrentHashMap.newKeySet();
+    private static final Set<Set<?>> locationSets = Collections.newSetFromMap(new IdentityHashMap<>());
     private static volatile boolean eventActive;
     private static volatile Map<ModelResourceLocation, BakedModel> bakedUpFront;
     private static boolean hooked, hookFailed, warned;
@@ -36,6 +45,7 @@ public final class LazyModelReplace {
     public static void beginEvent(Map<ModelResourceLocation, BakedModel> upFront) {
         deferred.clear();
         bakedDuringEvent.clear();
+        locationSets.clear();
         deferredCalls = 0;
         replacedNow = 0;
         bakedUpFront = upFront;
@@ -74,8 +84,23 @@ public final class LazyModelReplace {
             if (!overrides.containsKey(location) && !upFront.containsKey(location)) replaceNow(registry, location, function);
         }
         deferred.add(function);
+        locationSets.add(visible);
         deferredCalls++;
         return true;
+    }
+
+    /** The BakingCompleted event has been delivered: the model location sets the kept functions can reach are no longer read. */
+    public static void bakingCompleted() {
+        int emptied = 0;
+        for (Set<?> set : locationSets) {
+            emptied += set.size();
+            set.clear();
+            // clear() keeps the arrays at full size
+            if (set instanceof ObjectLinkedOpenHashSet<?> linked) linked.trim();
+            else if (set instanceof ObjectOpenHashSet<?> plain) plain.trim();
+        }
+        locationSets.clear();
+        if (emptied > 0) MemTweaks.logLazyModelReplaceEmptied(emptied);
     }
 
     private static void replaceNow(Map<ModelResourceLocation, BakedModel> registry, ModelResourceLocation location,

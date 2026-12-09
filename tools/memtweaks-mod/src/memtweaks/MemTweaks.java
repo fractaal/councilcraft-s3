@@ -236,6 +236,10 @@ public final class MemTweaks {
         LOG.info("Model replaceAll: {} calls deferred to bake time, {} existing models replaced right away", calls, replacedNow);
     }
 
+    public static void logLazyModelReplaceEmptied(int locations) {
+        LOG.info("Model replaceAll: emptied the set of {} model locations that only deferred replacements still held", locations);
+    }
+
     public static void warnLazyModelReplace(String what, Throwable e) {
         LOG.warn("Model replaceAll: {} ({})", what, e.toString());
     }

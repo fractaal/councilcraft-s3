@@ -28,5 +28,6 @@ public abstract class ClientHooksMixin {
     @Inject(method = "onModelBake", at = @At("RETURN"), remap = false, require = 0)
     private static void memtweaks$bakingCompleted(CallbackInfo ci) {
         ModelLocationShare.bakingCompleted();
+        LazyModelReplace.bakingCompleted();
     }
 }

@@ -78,6 +78,17 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Memory Tweaks lets go of Mekanism's model event (1.5.1+sky.31, 2026-12-09)
+
+Memory Tweaks' lazy model replacement (`lazyModelReplaceAll`) keeps each mod's model-wrapping function so it can apply
+it when ModernFix bakes a model later. Mekanism's function (in the pack since sky.28) holds on to its bake event, and
+through it to ModernFix's set of every model location, 2.5 million entries. Kept with the function, that set stayed in
+memory for the whole session: 108.5 MB of live heap in a heap dump of the full pack. Once the model events are over
+nothing reads it, so Memory Tweaks now empties it then and logs `Model replaceAll: emptied the set of ... model
+locations`. In a second dump of the same test, Memory Tweaks held 1.2 MB. None of the mods whose functions are kept
+(Mekanism, Display Delight, Fetzi's Asian Deco, Create Thrusters, Icy's Better Horses) reads the event's model map
+after the event.
+
 ## Compact Crafting's block search (1.5.1+sky.27, 2026-12-03)
 
 Compact Crafting 4.0.1 asks, for every block that is broken or placed, whether a crafting field guards it. It looked for
