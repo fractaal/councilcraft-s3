@@ -11622,8 +11622,8 @@ hash = "ff14716b857ed772921c7d81f197c3d989da2bbf58588afe5bca4b27cfb41ce5"
 metafile = true
 
 [[files]]
-file = "mods/nemesis-0.10.1.jar"
-hash = "5ef323c355d95a4d46383be6f60fb4f50343b502b0bac59a1f729597e11f4a41"
+file = "mods/nemesis-0.11.0.jar"
+hash = "06b2e5b7df94b26957f54b1f5e832eb2eb78c6d5ecd8ba1738adf0c66c94d861"
 
 [[files]]
 file = "mods/neosync.pw.toml"
@@ -12493,7 +12493,7 @@ hash = "868e35e9750dc774c5d530001b671beb15c25c62bc46cf11e1674b1a4e31a6e5"
 
 [[files]]
 file = "resourcepacks/CouncilCraft Low VRAM.zip"
-hash = "dc0ec710f98408e41885bc7140a36334254f0aa5a1f043d6b7dcaeb15d6809c3"
+hash = "3e5e600a9ade9e667a3e95f2fb277af6a1b70194d1f8458fe8a8a5df06251f37"
 
 [[files]]
 file = "resourcepacks/CreateSophiStorage.zip"
