@@ -12220,11 +12220,6 @@ hash = "dcbf8b45454dc87262ef3660d21e7fb73f035e3a65aa8fb6c1c711c63cec335d"
 metafile = true
 
 [[files]]
-file = "mods/structure-expansion.pw.toml"
-hash = "7c81db7863c4c2b63ee272d771d41b4f97aa7440cc1ae7d97c7aab52d7f4266d"
-metafile = true
-
-[[files]]
 file = "mods/strut-your-stuff.pw.toml"
 hash = "aa89e067824ca42d818a81a6d02ce5296ce662d834c35dd2ff0d81189d3bc3f9"
 metafile = true
