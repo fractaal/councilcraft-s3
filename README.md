@@ -80,6 +80,10 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Low VRAM in the midgame update (1.5.1+sky.36)
+
+With the new content, Minecraft allocated an 8192×8192 atlas even after regenerating the pack at the old settings. The Low VRAM pack now targets 16 px for plain block faces and items. Connected sheets retain their original resolution and the model target stays at 4 px per face. The test client allocated 8192×4096 with these settings. Other resource packs can change the result.
+
 ## Low VRAM pack keeps plain blocks sharp (1.5.1+sky.34, 2026-12-10)
 
 sky.33's Low VRAM pack capped every block and item image at 32 px. A connected-texture sheet holds many block faces in

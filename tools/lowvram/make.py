@@ -35,7 +35,7 @@ from collections import defaultdict
 from PIL import Image
 
 PACK_FORMAT = 34  # Minecraft 1.21.1
-BLOCK_FACE, MODEL_FACE, ITEM = 32, 4, 32
+BLOCK_FACE, MODEL_FACE, ITEM = 16, 4, 16
 TEXTURE = re.compile(r"assets/([^/]+)/textures/(block|item)/(.+)\.png$")
 SKIP_JARS = re.compile(r"physics-mod", re.I)  # Ben's local-only extra, not in the pack
 # Connected-texture sheets: Create-style *_connected and *_ct, Create's vault layouts (also used by Create Deco's
