@@ -93,7 +93,8 @@ minimum of 10% on a piercing hit. Absorption takes that damage first. Simply Swo
 Tagged bosses now start with Greater Warded alongside Stalwart. A closed ward costs two seconds of
 melee recovery. Fully extended Spite thorns still reflect during the gold opening, Stalwart and hit
 cooldowns. IMPALED shows absorption and health lost. Lesser and plain stop at 1% health. Greater can
-kill, and death saves can still fire.
+kill, and death saves can still fire. An equipped totem saves you at 1 HP and leaves the remaining
+PURGED timer intact. Regeneration, absorption and Second Chance cannot return until PURGED expires.
 
 Watch for the directional glow up to six blocks outside cast range. Once in range, plain charges take
 one second and Greater charges take a quarter second. A pink tether and SLUGGISH indicate Attack Speed
