@@ -1,0 +1,62 @@
+{
+  "affix_pools": [
+    {
+      "candidates": [
+        {
+          "affix": "champions:dampening",
+          "max_strength": 2,
+          "weight": 14
+        },
+        {
+          "affix": "champions:lively",
+          "max_strength": 2
+        },
+        {
+          "affix": "champions:reflective",
+          "max_strength": 2
+        },
+        {
+          "affix": "champions:plagued",
+          "max_strength": 2,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "tier_range": {}
+    }
+  ],
+  "entity_filter": {
+    "type": "all_of",
+    "filters": [
+      {
+        "type": "entity_type",
+        "types": [
+          "minecraft:witch"
+        ]
+      },
+      {
+        "type": "entity_tag",
+        "tag": "aero_champions:excluded",
+        "whitelist": false
+      }
+    ]
+  },
+  "id": "champions:witch_arch",
+  "phases": [
+    {
+      "condition": {
+        "type": "health_percent",
+        "below": 0.5
+      },
+      "effects": [
+        {
+          "type": "add_attribute",
+          "amount": 0.3,
+          "attribute": "minecraft:generic.movement_speed"
+        }
+      ],
+      "id": "champions:witch_arch_swift_drink"
+    }
+  ],
+  "tier_range": {}
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:bosses",
+      "required": false
+    },
+    {
+      "id": "#mob_loot_bags:bosses",
+      "required": false
+    },
+    "minecraft:warden",
+    "minecraft:elder_guardian",
+    "minecraft:wither",
+    "minecraft:ender_dragon"
+  ]
+}

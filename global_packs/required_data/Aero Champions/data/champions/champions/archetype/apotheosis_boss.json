@@ -1,0 +1,271 @@
+{
+  "id": "champions:apotheosis_boss",
+  "weight": 10,
+  "tier_range": {},
+  "entity_filter": {
+    "type": "all_of",
+    "filters": [
+      {
+        "type": "entity_type",
+        "types": [
+          "minecraft:zombie",
+          "minecraft:husk",
+          "minecraft:drowned",
+          "minecraft:zombie_villager",
+          "minecraft:zombified_piglin",
+          "minecraft:skeleton",
+          "minecraft:stray",
+          "minecraft:bogged",
+          "minecraft:wither_skeleton",
+          "minecraft:piglin",
+          "minecraft:piglin_brute",
+          "minecraft:vindicator",
+          "minecraft:pillager",
+          "minecraft:evoker",
+          "minecraft:illusioner",
+          "minecraft:spider",
+          "minecraft:cave_spider"
+        ]
+      },
+      {
+        "type": "attribute",
+        "attribute": "minecraft:generic.max_health",
+        "min": 200
+      },
+      {
+        "type": "entity_tag",
+        "tag": "aero_champions:excluded",
+        "whitelist": false
+      }
+    ]
+  },
+  "affix_pools": [
+    {
+      "tier_range": {
+        "max": 2
+      },
+      "min_count": 2,
+      "max_count": 2,
+      "candidates": [
+        {
+          "affix": "champions:wounding",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 10
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 10
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 10
+        },
+        {
+          "affix": "champions:shielding",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:adaptable",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:desecrating",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "tier_range": {
+        "min": 3,
+        "max": 4
+      },
+      "min_count": 3,
+      "max_count": 3,
+      "candidates": [
+        {
+          "affix": "champions:wounding",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 12
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 10
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 10
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:molten",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:reflective",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:shielding",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:plagued",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:adaptable",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "tier_range": {
+        "min": 5
+      },
+      "min_count": 4,
+      "max_count": 4,
+      "candidates": [
+        {
+          "affix": "champions:wounding",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 10
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 10
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 10
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:molten",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:reflective",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:shielding",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:adaptable",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:enkindling",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 6
+        },
+        {
+          "affix": "champions:desecrating",
+          "min_strength": 3,
+          "max_strength": 3,
+          "weight": 6
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "id": "champions:apotheosis_boss_enrage",
+      "condition": {
+        "type": "health_percent",
+        "below": 0.5
+      },
+      "effects": [
+        {
+          "type": "add_attribute",
+          "attribute": "minecraft:generic.attack_damage",
+          "amount": 0.75,
+          "operation": "add_multiplied_total"
+        },
+        {
+          "type": "add_attribute",
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": 0.25,
+          "operation": "add_multiplied_total"
+        },
+        {
+          "type": "add_mob_effect",
+          "effect": "minecraft:resistance",
+          "amplifier": 1,
+          "duration_ticks": 0
+        }
+      ]
+    },
+    {
+      "id": "champions:apotheosis_boss_last_stand",
+      "condition": {
+        "type": "health_percent",
+        "below": 0.2
+      },
+      "effects": [
+        {
+          "type": "add_affix",
+          "affix": "champions:lively",
+          "strength": 3
+        }
+      ]
+    }
+  ]
+}

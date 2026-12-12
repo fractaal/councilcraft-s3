@@ -1,0 +1,8 @@
+{
+  "attributeType": "minecraft:generic.follow_range",
+  "enable": true,
+  "modifier": {
+    "operation": "add_value",
+    "value": 24
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "affix_pools": [
+    {
+      "candidates": [
+        {
+          "affix": "champions:wounding",
+          "max_strength": 2,
+          "weight": 15
+        },
+        {
+          "affix": "champions:dampening",
+          "max_strength": 2
+        },
+        {
+          "affix": "champions:lively",
+          "max_strength": 2
+        },
+        {
+          "affix": "champions:knocking",
+          "max_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:paralyzing",
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "tier_range": {
+        "max": 3
+      }
+    },
+    {
+      "candidates": [
+        {
+          "affix": "champions:wounding",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 15
+        },
+        {
+          "affix": "champions:plagued",
+          "max_strength": 3,
+          "min_strength": 2
+        },
+        {
+          "affix": "champions:desecrating",
+          "max_strength": 3,
+          "min_strength": 2
+        },
+        {
+          "affix": "champions:knocking",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "tier_range": {
+        "min": 4
+      }
+    }
+  ],
+  "entity_filter": {
+    "type": "all_of",
+    "filters": [
+      {
+        "type": "entity_type",
+        "types": [
+          "minecraft:zombified_piglin",
+          "minecraft:drowned",
+          "minecraft:zombie",
+          "minecraft:zombie_villager",
+          "minecraft:husk"
+        ]
+      },
+      {
+        "type": "entity_tag",
+        "tag": "aero_champions:excluded",
+        "whitelist": false
+      },
+      {
+        "type": "attribute",
+        "attribute": "minecraft:generic.max_health",
+        "max": 199.99
+      }
+    ]
+  },
+  "id": "champions:zombie_line",
+  "phases": [
+    {
+      "condition": {
+        "type": "health_percent",
+        "below": 0.4
+      },
+      "effects": [
+        {
+          "type": "add_mob_effect",
+          "amplifier": 1,
+          "duration_ticks": 0,
+          "effect": "minecraft:strength"
+        }
+      ],
+      "id": "champions:zombie_line_second_wind"
+    }
+  ],
+  "tier_range": {}
+}

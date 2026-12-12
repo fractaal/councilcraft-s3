@@ -1,0 +1,124 @@
+{
+  "affix_pools": [
+    {
+      "candidates": [
+        {
+          "affix": "champions:hasty",
+          "max_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:wounding",
+          "max_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:knocking",
+          "max_strength": 2
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "tier_range": {
+        "max": 3
+      }
+    },
+    {
+      "candidates": [
+        {
+          "affix": "champions:plagued",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:infested",
+          "max_strength": 3,
+          "min_strength": 2
+        },
+        {
+          "affix": "champions:reflective",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "tier_range": {
+        "min": 4
+      }
+    }
+  ],
+  "entity_filter": {
+    "type": "all_of",
+    "filters": [
+      {
+        "type": "entity_type",
+        "types": [
+          "minecraft:cave_spider",
+          "minecraft:endermite",
+          "minecraft:spider",
+          "minecraft:silverfish"
+        ]
+      },
+      {
+        "type": "entity_tag",
+        "tag": "aero_champions:excluded",
+        "whitelist": false
+      },
+      {
+        "type": "attribute",
+        "attribute": "minecraft:generic.max_health",
+        "max": 199.99
+      }
+    ]
+  },
+  "id": "champions:spider_arch",
+  "phases": [
+    {
+      "condition": {
+        "type": "health_percent",
+        "below": 0.35
+      },
+      "effects": [
+        {
+          "type": "add_mob_effect",
+          "amplifier": 2,
+          "duration_ticks": 0,
+          "effect": "minecraft:speed"
+        }
+      ],
+      "id": "champions:spider_arch_frenzy"
+    }
+  ],
+  "tier_range": {}
+}

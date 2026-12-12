@@ -1,0 +1,17 @@
+{
+  "attributeType": "minecraft:generic.max_health",
+  "conditions": {
+    "entity_filter": {
+      "type": "entity_type",
+      "types": [
+        "minecraft:creeper"
+      ],
+      "whitelist": false
+    }
+  },
+  "enable": true,
+  "modifier": {
+    "operation": "add_multiplied_total",
+    "value": 7
+  }
+}

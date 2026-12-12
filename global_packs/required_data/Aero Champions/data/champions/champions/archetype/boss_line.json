@@ -1,0 +1,179 @@
+{
+  "affix_pools": [
+    {
+      "candidates": [
+        {
+          "affix": "champions:shielding"
+        },
+        {
+          "affix": "champions:reflective",
+          "weight": 8
+        },
+        {
+          "affix": "champions:desecrating",
+          "weight": 8
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 1,
+          "max_strength": 2,
+          "weight": 8
+        }
+      ],
+      "tier_range": {
+        "max": 2
+      }
+    },
+    {
+      "candidates": [
+        {
+          "affix": "champions:wounding",
+          "max_strength": 2,
+          "weight": 12
+        },
+        {
+          "affix": "champions:infested",
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:arctic",
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:shielding",
+          "max_strength": 2
+        },
+        {
+          "affix": "champions:desecrating",
+          "max_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:magnetic",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        },
+        {
+          "affix": "champions:paralyzing",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "tier_range": {
+        "max": 4,
+        "min": 3
+      }
+    },
+    {
+      "candidates": [
+        {
+          "affix": "champions:molten",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:paralyzing",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:magnetic",
+          "max_strength": 3,
+          "min_strength": 2,
+          "weight": 8
+        },
+        {
+          "affix": "champions:reflective",
+          "max_strength": 3,
+          "min_strength": 2
+        },
+        {
+          "affix": "champions:shielding",
+          "max_strength": 3,
+          "min_strength": 2
+        },
+        {
+          "affix": "champions:knocking",
+          "min_strength": 2,
+          "max_strength": 3,
+          "weight": 8
+        }
+      ],
+      "max_count": 2,
+      "min_count": 2,
+      "tier_range": {
+        "min": 5
+      }
+    }
+  ],
+  "entity_filter": {
+    "type": "all_of",
+    "filters": [
+      {
+        "type": "entity_type",
+        "types": [
+          "minecraft:hoglin",
+          "minecraft:ghast",
+          "minecraft:zoglin",
+          "minecraft:blaze",
+          "minecraft:slime",
+          "minecraft:guardian",
+          "minecraft:ravager",
+          "minecraft:phantom",
+          "minecraft:magma_cube",
+          "minecraft:wither_skeleton"
+        ]
+      },
+      {
+        "type": "entity_tag",
+        "tag": "aero_champions:excluded",
+        "whitelist": false
+      }
+    ]
+  },
+  "id": "champions:boss_line",
+  "phases": [
+    {
+      "condition": {
+        "type": "health_percent",
+        "below": 0.5
+      },
+      "effects": [
+        {
+          "type": "add_attribute",
+          "amount": 0.25,
+          "attribute": "minecraft:generic.attack_damage",
+          "operation": "add_multiplied_total"
+        }
+      ],
+      "id": "champions:boss_line_enrage"
+    }
+  ],
+  "tier_range": {},
+  "weight": 5
+}

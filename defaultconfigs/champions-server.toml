@@ -1,0 +1,103 @@
+# Champions combat tuning for CouncilCraft. Mob Loot Bags handles item rewards.
+
+[spawning]
+	# Default 0.1. Endgame server: champions are brutal, so slightly rarer than default.
+	spawnChance = 0.08
+	beaconProtectionRange = 64
+	championSpawners = false
+	championTrialSpawners = false
+
+[hud]
+	showHud = true
+	showParticles = true
+	bossBarBlacklist = ["minecraft:ender_dragon", "minecraft:wither"]
+
+[growth]
+	# Default 1. Champions give more XP per tier.
+	experienceGrowth = 2
+	# Default 2. Champion creepers would otherwise blast big holes in islands and ships.
+	explosionGrowth = 1
+
+[loot]
+	lootDrops = []
+	lootScaling = false
+	# Keep the normal drops and XP without an additional Champions item roll.
+	lootSource = "CONFIG"
+
+[mobSplit]
+	mobInherit = false
+	rankReduce = 1
+	canHaveInfestedAffix = false
+
+[affixes]
+
+	[affixes.adaptable]
+		reductionIncrement = 0.15
+		maxReduction = 0.9
+
+	[affixes.arctic]
+		attackInterval = 3
+
+	[affixes.dampening]
+		reduction = 0.3
+
+	[affixes.desecrating]
+		interval = 3
+		activationTime = 1
+		radius = 4.0
+		duration = 10
+
+	[affixes.enkindling]
+		attackInterval = 3
+
+	[affixes.hasty]
+		# Default 0.25.
+		speedBonus = 0.4
+
+	[affixes.infested]
+		amount = 2
+		interval = 10
+		parasite = "minecraft:silverfish"
+		infestedEnderParasite = "minecraft:endermite"
+
+	[affixes.knocking]
+		# Default 5.0. Players respawn from the sky after a void fall, so knockback is part of the fight.
+		knockback = 8.0
+
+	[affixes.lively]
+		passiveMultiplier = 5.0
+		cooldown = 3
+
+	[affixes.magnetic]
+		# Defaults 0.8 and 16. Stronger, longer pulls.
+		strength = 1.2
+		pullRange = 24.0
+
+	[affixes.molten]
+		fireTicks = 80
+		# Defaults 2.0 and 3.0.
+		auraDamage = 5.0
+		auraRange = 4.0
+
+	[affixes.paralyzing]
+		# Defaults 0.2 and 60 ticks. Chance scales with affix strength (cap 95%).
+		chance = 0.3
+		duration = 80
+
+	[affixes.plagued]
+		range = 5.0
+
+	[affixes.reflective]
+		minPercent = 0.1
+		# Defaults 0.35 and 8. Endgame hits are huge, so reflection is too. Still never lethal.
+		maxPercent = 0.5
+		max = 30.0
+		lethal = false
+
+	[affixes.shielding]
+		chance = 0.5
+
+	[affixes.wounding]
+		# Defaults 0.4 and 200 ticks.
+		chance = 0.5
+		duration = 300

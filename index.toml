@@ -6921,6 +6921,10 @@ file = "datapacks/nosilverfishhaunting_v1.zip"
 hash = "c169550cf87a654c6166021c3610cc20d1e0df77b604d2121cf363ef890069df"
 
 [[files]]
+file = "defaultconfigs/champions-server.toml"
+hash = "c952d5c311352e3ecf039a594a21ca56fabf1fb4d5de198836bf0e3c3e51eb6c"
+
+[[files]]
 file = "defaultconfigs/createultimine-server.snbt"
 hash = "2c50604453de97d13fef78856eb21681da247d048b1cb6e6b7322d36569d2e9f"
 
@@ -7095,6 +7099,102 @@ hash = "69a38c258d86b6bff64903c41e6d7ed8c1285f1edf1fbdad559ee1a3529be66a"
 [[files]]
 file = "global_packs/required_data/Aero Bonsai Plants/pack.mcmeta"
 hash = "6de63ab677773bbf95339f7b121c6a49f852516f99578e959d906bac23ddbdfd"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/aero_champions/tags/entity_type/excluded.json"
+hash = "f0c4bcfa4fc2ebbf610d7b9e6bce819d18d319970f630cb28974757bcf054815"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/apothic_attributes/modifier_setting/armor_pierce.json"
+hash = "287e7eb3414316bd050515cf7f63d34971f64d2e10408eb3a6bdc7f93764ac4b"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/apothic_attributes/modifier_setting/armor_shred.json"
+hash = "22ec36b6ecb61d3c14af5bdaf090af64851afee5204c5ea931c8b1ce49fff402"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/apothic_attributes/modifier_setting/current_hp_damage.json"
+hash = "7336b0eacda6033f874695c466eff8d3dc554008a67ee1e5159e07b6ad011c85"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/apothic_attributes/modifier_setting/prot_pierce.json"
+hash = "2be2e65d2c2762002b318eda0a53bc0453b3cf22d7d8f3458b89d5d7693ed3ad"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/apothic_attributes/modifier_setting/prot_shred.json"
+hash = "ba9a5c438bd236e1fb2f3def6ebc6fc93c84ee36f0db0dec2f6fb7eb6841f4b9"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/apotheosis_boss.json"
+hash = "a1772cc3327c68c151f22c2519ec8d65f3e6f95674ff7c6d515432fcbcea0db7"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/boss_line.json"
+hash = "f1596d7b811aeb9ef4ee84fea76fb40435c3b3ea0463969593281b5f10575c78"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/creeper_arch.json"
+hash = "195c3816429bb652ab1950f0b9b502cd1064394ee1f449c3e9f098f66c33159f"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/endermen_line.json"
+hash = "26fec3f4ba3bdba3d24919f6e7a7546f1f9d32ccd2811968ed8b79549fd8b85b"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/modded_mob.json"
+hash = "38410aafb403702619006369215fc0337315421b66b6cf8117e77c48dab4411c"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/skeleton_line.json"
+hash = "eea1e522682a54494cc12f5d7489ca2a28391a7eeba2c560e586bbeb6baf819d"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/spider_arch.json"
+hash = "531b5f4991a971127fad209395a83bc6e4d068e69dbcbfea7a138c4807427e5e"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/witch_arch.json"
+hash = "42dcb75b4d46473e9b2d7b0b7f8dbeae2dac7663790a229043966845bada8cd1"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/champions/champions/archetype/zombie_line.json"
+hash = "552ffc33bea6943566ce6eaf532614a30c73e3584262341256dcdd0b42d31283"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.armor.json"
+hash = "f1cc702eca7ddf6b9f5c3b2652a962fcad398d1192c6ce4282f0cf8009857369"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.armor_toughness.json"
+hash = "909b0503625ab5274e7a65474ebb48b61da795ba7c479a754f50118e9ad3d600"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.attack_damage.json"
+hash = "2f44f9e0daee6cd7f6b97f10040b975850634ff866bb29ab3aebc98ee7ed6f95"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.attack_knockback.json"
+hash = "702f24b3c29350244efa47d9cc1ee55d69ab080fe2cfa545ddaedad4b4aae8b2"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.follow_range.json"
+hash = "8de9265330a18f689c0800152f5b982892abb5f3dc7a1bf39183b137335447bd"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.knockback_resistance.json"
+hash = "4b9c0790eaa9cdbad1837928c65251ec544687d7ed162ec221c39e077b07c060"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.max_health.json"
+hash = "41c9ce700c8464527a9d327a79e2073e50297ce2263cdccc68349318dbdd742f"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/data/minecraft/modifier_setting/generic.movement_speed.json"
+hash = "47c09e56c4cbd200f0359ddc9d68fea59f88d02278069efa2dde3f54e948ccb1"
+
+[[files]]
+file = "global_packs/required_data/Aero Champions/pack.mcmeta"
+hash = "8109a0a3db085cb375cf48b2e33af1cc9c72ace2e7972164ad30a0949c71af0b"
 
 [[files]]
 file = "global_packs/required_data/Aero Chipped Pine/data/chipped/tags/item/spruce_door.json"
@@ -9407,6 +9507,11 @@ hash = "c71a37f05849d41b3b2a883c55afc4d32de7e05beff02b6f94a833be0c59635c"
 metafile = true
 
 [[files]]
+file = "mods/allthemodium.pw.toml"
+hash = "7ac57805effb37aaee5507e2e38cb044e252e394d51d149f0fddc4693ef77da8"
+metafile = true
+
+[[files]]
 file = "mods/almanac.pw.toml"
 hash = "251d6b4f85e9436a0a5a978e35666788065c4352974f01071130107f8812e620"
 metafile = true
@@ -9434,6 +9539,11 @@ metafile = true
 [[files]]
 file = "mods/another-furniture.pw.toml"
 hash = "846290a7a2b0af86414001d097ddc694b58266f8e9f57e3d381fda3e64e81212"
+metafile = true
+
+[[files]]
+file = "mods/antarchy.pw.toml"
+hash = "820a79bde9d2f89ff245a5027166196cee4178f2e0f2500fb933ebe8e6bdfea9"
 metafile = true
 
 [[files]]
@@ -9524,6 +9634,11 @@ metafile = true
 [[files]]
 file = "mods/atlas-api.pw.toml"
 hash = "4d611e688a4c09c69c90b5070e54e9dc13510d26e156b8bd12907ccd10048537"
+metafile = true
+
+[[files]]
+file = "mods/ato.pw.toml"
+hash = "2caa0a932f416d3a6d6dd2921840856395b56b04417292938ddb1796b72bf448"
 metafile = true
 
 [[files]]
@@ -9647,6 +9762,16 @@ hash = "68d6016fa3707c434b3aca5db041c7518c70feb53d0183faa2502cc6efd4c827"
 metafile = true
 
 [[files]]
+file = "mods/borninchaos.pw.toml"
+hash = "a2c8cf1a4fc5faed55ca1f8d04f7abaa1c8282b9bcd70e1b3e607181923f48d9"
+metafile = true
+
+[[files]]
+file = "mods/bosses-of-mass-destruction-forge.pw.toml"
+hash = "74143850a12b0f9daf3ef2c503e61141319f3715a48a2fde53bc31b3c9719788"
+metafile = true
+
+[[files]]
 file = "mods/bountiful.pw.toml"
 hash = "ba3b9990bc44bedb8eacbe11b2beffb7457cc6ddd854e78fcaf8d73d8f2578db"
 metafile = true
@@ -9724,6 +9849,11 @@ metafile = true
 [[files]]
 file = "mods/cerbons-better-beacons.pw.toml"
 hash = "5c92ca1ecca22abcb1c7dd8333042d2a5b5c5259fdcc44ebb497cd1859606460"
+metafile = true
+
+[[files]]
+file = "mods/champions-unofficial.pw.toml"
+hash = "d69fa75ffcd25e60fb1e5a7a2f915e8d5f3ee3fbfd8db8b86928eace4d58ae04"
 metafile = true
 
 [[files]]
@@ -11463,8 +11593,8 @@ hash = "ff14716b857ed772921c7d81f197c3d989da2bbf58588afe5bca4b27cfb41ce5"
 metafile = true
 
 [[files]]
-file = "mods/nemesis-0.3.0.jar"
-hash = "83ec7ba597a3faa6ee8e7b25e6a2ba221502da41251e5a03f82c2284f8472acd"
+file = "mods/nemesis-0.10.1.jar"
+hash = "5ef323c355d95a4d46383be6f60fb4f50343b502b0bac59a1f729597e11f4a41"
 
 [[files]]
 file = "mods/neosync.pw.toml"
@@ -11524,6 +11654,11 @@ metafile = true
 [[files]]
 file = "mods/ore-creeper.pw.toml"
 hash = "18a57dcff2a89549338e702e5cd2cd44140a03ef87159c0ae537f7757ec993b9"
+metafile = true
+
+[[files]]
+file = "mods/oritech-productive-bees.pw.toml"
+hash = "0019ec7339647a5bcaf7b3bc3f9687ab878a0205bd27d7499bfc6f61dbccbe95"
 metafile = true
 
 [[files]]
@@ -12117,6 +12252,16 @@ metafile = true
 [[files]]
 file = "mods/tesseract-api.pw.toml"
 hash = "43438e901b60f6b18a4bafda07eeaa8f17351b088764b7f1eea2a0b43a077c43"
+metafile = true
+
+[[files]]
+file = "mods/thaumaturge.pw.toml"
+hash = "3a0ee81efd2c5b5ab27045ed3ea9bcca5ae2f7afd8bcbc9468dc5f7a11153377"
+metafile = true
+
+[[files]]
+file = "mods/the-bumblezone.pw.toml"
+hash = "4035465bf59f3f412efc649487c5d0021796b2e801788a701df24bdc100fb660"
 metafile = true
 
 [[files]]
