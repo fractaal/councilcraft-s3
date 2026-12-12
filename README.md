@@ -76,9 +76,30 @@ The refresh is needed after any change to a file the index lists, including a co
 - Voxy Server Side's generation loads chunks through the server the way Chunky does. It ran for 25 minutes at 40 chunks at a time on the VM (2026-11-10) without Sable errors, but keep an eye on it.
 - **Fractal's Peripherals must reach the server and the clients together.** Its packet channel is required, so the server refuses a client without the mod and a client with it can't join a server without it. Its server settings are in `config/fractals_peripherals-common.toml` on the server only: `contentUrl`, `contentSecret`, `fileServerAddress` and `ingestKey` (0.4.0; `listUrl` is gone). The two secrets, and the attestation key it keeps beside them in `config/`, must never go in this repo.
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
-- **Nemesis 0.10.1** replaces 0.3.0 on both sides. Update server and pack together and relaunch. The midgame update adds adaptive boss phases, new siphons, Spite, True Strike and combat warnings. Rending uses at least 20 HP for its percentage calculation. Copy the tested world tier settings into the server's `config/nemesis-server.toml` when upgrading. See `~/CodeProjects/MinecraftMods/nemesis/README.md` for the settings and tests.
+- **Fractal’s Nemeses 0.11.0** replaces 0.10.1 on both sides. Update server and pack together and relaunch. The midgame update adds adaptive boss phases, new siphons, Spite, True Strike and combat warnings. Rending uses at least 20 HP for its percentage calculation. Copy the tested world tier settings into the server's `config/nemesis-server.toml` when upgrading. See `~/CodeProjects/MinecraftMods/nemesis/README.md` for the settings and tests.
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
+
+## Midgame update 1.5.1+sky.38
+
+Eternal Starlight adds a dimension. Mowzie’s Mobs adds encounters. Simply More and Too Many Bows add gear.
+Simply Tooltips now runs on both sides. Install the six changed jars together, including Fractal’s Nemeses 0.11.0.
+Relaunch Minecraft from the launcher to update.
+
+New wild enemies use the nearest player's world tier when they spawn. Set these lists in the server's
+`config/nemesis-server.toml` when upgrading. An existing config keeps its old trait chances.
+
+```toml
+healthMultiplier = [2.0, 3.0, 5.0, 7.0, 10.0]
+attackMultiplier = [1.2, 1.25, 1.35, 1.45, 1.6]
+eliteChance = [0.10, 0.16, 0.24, 0.34, 0.45]
+```
+
+Greater Ward and Spite can trigger together when you close in or wind up an attack. Gold means you can hit through the
+shell. If the thorns are fully extended, you'll still take damage back. Bait the reaction and watch both cues.
+
+The Low VRAM resource pack targets 2 pixels per face on detailed models. Plain blocks and items keep the 16-pixel
+target and connected sheets keep their original layout. On a fresh test client the block atlas measured 8192×4096.
 
 ## Low VRAM in the midgame update (1.5.1+sky.36)
 
