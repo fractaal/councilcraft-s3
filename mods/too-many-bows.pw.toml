@@ -1,0 +1,13 @@
+name = "Too Many Bows"
+filename = "too_many_bows-neoforge-1.21.1-4.1.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/FOiJ92uI/versions/PBC1pj28/too_many_bows-neoforge-1.21.1-4.1.1.jar"
+hash-format = "sha512"
+hash = "2bec36ecbd1b96706bc13ac873d7f9be6d485d09d74112fc649064e7a7ab033bd9d2391f23e2432a81b07d99395f7af9011f30402b90b16121d16ab8dd5b22a7"
+
+[update]
+[update.modrinth]
+mod-id = "FOiJ92uI"
+version = "PBC1pj28"

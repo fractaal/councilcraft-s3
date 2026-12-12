@@ -1,0 +1,13 @@
+name = "Eternal Starlight"
+filename = "eternalstarlight-0.9.2-hotfix+1.21.1-neoforge.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/XvcfUGfB/versions/nKBrKgEI/eternalstarlight-0.9.2-hotfix%2B1.21.1-neoforge.jar"
+hash-format = "sha512"
+hash = "e83f24bf301f2103958ce2757cba3f7b3f9a4c9cbc3042940a504d287f77af8428acca253a64b92bbc89faab3d7aa924ac5bf7258c2a9aae8a05341b3b3a8e98"
+
+[update]
+[update.modrinth]
+mod-id = "XvcfUGfB"
+version = "nKBrKgEI"

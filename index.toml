@@ -10590,6 +10590,11 @@ hash = "9dfa76ffc920d0abefb53c682dbd3a7129ff149761dcd33587971a440ecc025f"
 metafile = true
 
 [[files]]
+file = "mods/eternal-starlight.pw.toml"
+hash = "fbaa597e45fb0282081045515e512b2b92837d6f10a00ad467c9759aad803d99"
+metafile = true
+
+[[files]]
 file = "mods/euphoria-patches.pw.toml"
 hash = "a245469cf91e7f3c8aec3b0f5ad3d79b1846ac0696543f892b426faea5f91cab"
 metafile = true
@@ -11552,6 +11557,11 @@ hash = "6bc414cc0f2d4c078fe83f384d786343f701f371d657c5279b5b0df1595804bd"
 metafile = true
 
 [[files]]
+file = "mods/mowzies-mobs.pw.toml"
+hash = "02aa4dcb8fa24cffcd2182c66683c2a476a95abf53002373f953a49737a587e3"
+metafile = true
+
+[[files]]
 file = "mods/mss-moogs-soaring-structures.pw.toml"
 hash = "ec031be91f9ae72994f066978921c8e5185b73497113087b6624eaa712b72737"
 metafile = true
@@ -12057,7 +12067,12 @@ metafile = true
 
 [[files]]
 file = "mods/simply-tooltips.pw.toml"
-hash = "bb5dc8ac909aee1955532a65145f7ebfc3a88289610298e821a974fdda5f1822"
+hash = "c0fc5806a57b80b1e06733df7dabd18d0e61d11b66ed09470fa7f5bb175b3238"
+metafile = true
+
+[[files]]
+file = "mods/simplymore.pw.toml"
+hash = "5ac1c21b88d19ae5b2f021a9aeaaf8f2761e5aac9f1f7a6b6fa59059b65a5e52"
 metafile = true
 
 [[files]]
@@ -12294,6 +12309,11 @@ hash = "a303683e4c74640f419c31db329e9afc3ee8f388abc5c6a536dc6169c274b5c6"
 metafile = true
 
 [[files]]
+file = "mods/too-many-bows.pw.toml"
+hash = "c6cd29bff045e3446e956d007817d9dbe440b10762fb4ca0fc51a05f57202f9a"
+metafile = true
+
+[[files]]
 file = "mods/tool-belt.pw.toml"
 hash = "6e858314972147e4748f68e5ad8feb7039bfd8a885b952f9c3bf8d3a845e8dc9"
 metafile = true
@@ -12473,7 +12493,7 @@ hash = "868e35e9750dc774c5d530001b671beb15c25c62bc46cf11e1674b1a4e31a6e5"
 
 [[files]]
 file = "resourcepacks/CouncilCraft Low VRAM.zip"
-hash = "c0cbc45aaddb9638b5eda16ee5fe47bbcafa24df0d87040148816034c74581d8"
+hash = "dc0ec710f98408e41885bc7140a36334254f0aa5a1f043d6b7dcaeb15d6809c3"
 
 [[files]]
 file = "resourcepacks/CreateSophiStorage.zip"
