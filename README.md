@@ -76,19 +76,31 @@ The refresh is needed after any change to a file the index lists, including a co
 - Voxy Server Side's generation loads chunks through the server the way Chunky does. It ran for 25 minutes at 40 chunks at a time on the VM (2026-11-10) without Sable errors, but keep an eye on it.
 - **Fractal's Peripherals must reach the server and the clients together.** Its packet channel is required, so the server refuses a client without the mod and a client with it can't join a server without it. Its server settings are in `config/fractals_peripherals-common.toml` on the server only: `contentUrl`, `contentSecret`, `fileServerAddress` and `ingestKey` (0.4.0; `listUrl` is gone). The two secrets, and the attestation key it keeps beside them in `config/`, must never go in this repo.
 - **Mind Palace** (`mods/mindpalace-0.1.0.jar`, on both sides; added in 1.5.1+sky.22). `/mindpalace` puts your mind in a creative superflat dimension with its own inventory and save while your body sleeps where you stood; `/wake`, anything that hurts the body, a friend's right-click, dying there or logging out brings you back. The sleeping body is an entity of its own, so a game without the mod can't join a server with it; a game with it joins a server without it (tried in its rig), so the pack can go out before the server's restart. Source, how it works and what was tested: `~/CodeProjects/MinecraftMods/mindpalace` on Ben's machine (`README.md`).
-- **Fractal’s Nemeses 0.12.0** replaces 0.11.1 on both sides. Update server and pack together and relaunch. The midgame update adds adaptive boss phases, new siphons, Spite, True Strike and combat warnings. Rending uses at least 20 HP for its percentage calculation. Copy the tested world tier settings into the server's `config/nemesis-server.toml` when upgrading. See `~/CodeProjects/MinecraftMods/nemesis/README.md` for the settings and tests.
+- **Fractal’s Nemeses 0.12.1** replaces 0.11.1 on both sides. Update server and pack together and relaunch. The midgame update adds adaptive boss phases, new siphons, Spite, True Strike and combat warnings. Rending uses at least 20 HP for its percentage calculation. Copy the tested world tier settings into the server's `config/nemesis-server.toml` when upgrading. See `~/CodeProjects/MinecraftMods/nemesis/README.md` for the settings and tests.
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
-## True Strike (1.5.1+sky.40)
+## True Strike, wards and siphons (1.5.1+sky.40)
 
-Fractal’s Nemeses 0.12.0 runs on both sides. Update the server and relaunch the client together.
+Fractal’s Nemeses 0.12.1 runs on both sides. Update the server and relaunch the client together.
 The gold eye warns that a hostile mob’s next contact can pierce passive evasion. A successful hit flashes
 and shows PIERCED, with absorption and health shown separately. Move clear or raise a shield.
 
 The rates are 5%, 10%, 15%, 20% and 30% from Haven through Pinnacle. Lesser, plain and Greater True Strike
 replace those rates with 50%, 75% and 100%. Armor and enchantments can reduce the unblocked damage to a
 minimum of 10% on a piercing hit. Absorption takes that damage first. Simply Swords deflection still works.
+
+Tagged bosses now start with Greater Warded alongside Stalwart. A closed ward costs two seconds of
+melee recovery. Fully extended Spite thorns still reflect during the gold opening, Stalwart and hit
+cooldowns. IMPALED shows absorption and health lost. Lesser and plain stop at 1% health. Greater can
+kill, and death saves can still fire.
+
+Watch for the directional glow up to six blocks outside cast range. Once in range, plain charges take
+one second and Greater charges take a quarter second. A pink tether and SLUGGISH indicate Attack Speed
+Siphoning. Break sight or get more than 12 blocks away. Bosses can learn it from rapid swings.
+
+Within 16 blocks of the nearest player, normal and trial spawners roll traits for hostile mobs at
+10%, 25%, 45%, 70% and 100% from Haven to Pinnacle (`spawnerChance`). Spawner health and damage stay unchanged.
 
 ## Midgame updates 1.5.1+sky.38 and sky.39
 
