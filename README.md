@@ -90,7 +90,7 @@ The rates are 5%, 10%, 15%, 20% and 30% from Haven through Pinnacle. Lesser, pla
 replace those rates with 50%, 75% and 100%. Armor and enchantments can reduce the unblocked damage to a
 minimum of 10% on a piercing hit. Absorption takes that damage first. Simply Swords deflection still works.
 
-Tagged bosses now start with Greater Warded alongside Stalwart. A closed ward costs two seconds of
+Every tagged boss now starts with Greater Warded, Purging, Spite and Stalwart. Signature traits and adaptation still apply. A closed ward costs two seconds of
 melee recovery. Fully extended Spite thorns still reflect during the gold opening, Stalwart and hit
 cooldowns. IMPALED shows absorption and health lost. Lesser and plain stop at 1% health. Greater can
 kill, and death saves can still fire. An equipped totem saves you at 1 HP and leaves the remaining
