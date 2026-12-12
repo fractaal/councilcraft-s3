@@ -9547,6 +9547,16 @@ hash = "820a79bde9d2f89ff245a5027166196cee4178f2e0f2500fb933ebe8e6bdfea9"
 metafile = true
 
 [[files]]
+file = "mods/anthology.pw.toml"
+hash = "720414112f0fa60623670bb800103cab5c923607cc81c2f3085241f25aec4d18"
+metafile = true
+
+[[files]]
+file = "mods/antos.pw.toml"
+hash = "5b494a94c7199221f1dcc0edc4aaf06076a0ea41214e43ce0a3ee969c7cb16d1"
+metafile = true
+
+[[files]]
 file = "mods/apotheosis.pw.toml"
 hash = "e154d7fb16dc7eb6ace7b88b3896955bb66f58c2daafe93c7ae3327ee418a509"
 metafile = true
@@ -10985,6 +10995,11 @@ hash = "8311cf201aa8d3c5d0c0291194f3c76d825591122b7ccf4f2fea08f6b39af526"
 metafile = true
 
 [[files]]
+file = "mods/integrated-api.pw.toml"
+hash = "7e1463746a1d3e03699c4cbe7c772340fdc7e612acb2803aef000bdefb90fece"
+metafile = true
+
+[[files]]
 file = "mods/inventory-essentials.pw.toml"
 hash = "904d4d9bdabf6a6cbedab254debd43ccecc2986304fddfc26ff9031752ce1a39"
 metafile = true
@@ -12039,6 +12054,11 @@ metafile = true
 [[files]]
 file = "mods/simply-tooltips.pw.toml"
 hash = "bb5dc8ac909aee1955532a65145f7ebfc3a88289610298e821a974fdda5f1822"
+metafile = true
+
+[[files]]
+file = "mods/sizeable-foliage.pw.toml"
+hash = "4e49b2d2107e2c6462d90e094c8a655eb4e6b4533a617ac1e233b6414092435f"
 metafile = true
 
 [[files]]

@@ -1,0 +1,13 @@
+name = "AntOS Computer | Quests + Guidebook"
+filename = "antos-neoforge-1.21.1-1.7.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/MzU6Lh9B/versions/knx8VGkt/antos-neoforge-1.21.1-1.7.1.jar"
+hash-format = "sha512"
+hash = "827ec33b46d6caf0e3c4d870e536898a18c320b7a671da86acd604425a8e0d60182336574e92aee4bf6fc585aa02720d1f712df8db0ebf7b79e85e5ecf133ee6"
+
+[update]
+[update.modrinth]
+mod-id = "MzU6Lh9B"
+version = "knx8VGkt"
