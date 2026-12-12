@@ -9842,6 +9842,10 @@ hash = "e42363c32c9b6323eea977283c928cec373bfc415534ec92e9c3367ee8c54256"
 metafile = true
 
 [[files]]
+file = "mods/ccperf-1.0.0.jar"
+hash = "e152e23b7cc53da5bb3bc8d11d2cb6aa8d06d8fca93bd8673dbbcb138419abb0"
+
+[[files]]
 file = "mods/ceramic-bucket.pw.toml"
 hash = "5236616c5a6cd9fbe09e0e1ff1c86dab901c9e91b92aca8f23ec3e4c130c3f29"
 metafile = true

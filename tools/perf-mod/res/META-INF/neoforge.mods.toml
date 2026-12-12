@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="ccperf"
+version="1.0.0"
+displayName="CouncilCraft Diagnostics"
+description="Opt-in Minecraft frame timing and Java profiles for CouncilCraft. Use /ccperf to manage sharing."
