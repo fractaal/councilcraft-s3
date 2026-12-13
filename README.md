@@ -19,6 +19,7 @@ It holds no mod jars except our own. Every other mod, resource pack and shader i
 | `tools/skyislands-mod/` | Source for our terrain mod and a `build.sh`. |
 | `tools/combatkick-mod/` | Source for Combat Kick and a `build.sh`, which compiles against a Prism Launcher NeoForge 21.1.262 install. |
 | `tools/memtweaks-mod/` | Source for Memory Tweaks and a `build.sh`, built the same way as Combat Kick. |
+| [`tools/perf-mod/`](tools/perf-mod/README.md) | CouncilCraft Diagnostics. Opt in with `/ccperf allow` or stop sharing with `/ccperf off`. Since sky.44 the client and server keep every sampled render-thread path when both have updated. |
 | `tools/worldgen/` | `settings-archipelago.json` (the island settings in use), the older `settings-lakes.json` and `settings-islands.json`, and `gen_java.py`, which turns settings into the datapack's noise settings. |
 | `tools/worldgen-lab/` | A test-server mod with a web viewer for tuning the terrain, plus benchmarks (`/api/tile`, `/api/fullgen`). Run it with `run-lab.sh` on a copy of a server folder, never on the live one. |
 | `tools/tests/` | Scripts used to check generated worlds (structure placement, terrain comparison, water). |

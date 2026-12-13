@@ -3,6 +3,8 @@ package ccperf;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.Properties;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
@@ -16,8 +18,9 @@ import static ccperf.Diagnostics.*;
 final class Client {
     private static final Properties choices = new Properties();
     private static final Path file = FMLPaths.CONFIGDIR.get().resolve("ccperf.properties");
-    private static boolean connected;
+    private static int budget;
     private static boolean prompt;
+    private static Request pending;
     private static Capture capture;
 
     static void init() {
@@ -40,7 +43,7 @@ final class Client {
     }
 
     private static boolean allowed() {
-        return connected && !server().isBlank() && "allow".equals(choices.getProperty(server()));
+        return budget != 0 && !server().isBlank() && "allow".equals(choices.getProperty(server()));
     }
 
     private static void say(String text) {
@@ -55,14 +58,15 @@ final class Client {
 
     static void request(Request r) {
         if (r.seconds() == 0) {
-            connected = true;
+            budget = r.id() >= MAX_BYTES ? MAX_BYTES : LEGACY_BYTES;
             prompt = true;
             return;
         }
-        if (!allowed() || r.seconds() < 5 || r.seconds() > MAX_SECONDS || capture != null) {
-            if (connected) PacketDistributor.sendToServer(new Response(r.id(),new byte[0]));
+        if (!allowed() || r.seconds() < 5 || r.seconds() > MAX_SECONDS || pending != null) {
+            if (budget != 0) PacketDistributor.sendToServer(new Response(r.id(),new byte[0]));
             return;
         }
+        pending = r;
         capture = new Capture(r);
         say((r.profile() ? "Java profile" : "Performance capture") + " started for " + r.seconds() + "s. Cancel with /ccperf off.");
     }
@@ -70,14 +74,14 @@ final class Client {
     static void commands(RegisterClientCommandsEvent event) {
         var root = Commands.literal("ccperf").executes(c -> {
             say(allowed() ? "Sharing enabled. Type /ccperf off to disable." : "Sharing disabled.");
-            if (connected && !allowed()) explain();
+            if (budget != 0 && !allowed()) explain();
             return 1;
         });
         for (String mode : new String[]{"allow","off"}) {
             root.then(Commands.literal(mode).executes(c -> {
-                if (!connected || server().isBlank()) { say("This server has no diagnostics channel."); return 0; }
-                if (mode.equals("off") && capture != null) {
-                    PacketDistributor.sendToServer(new Response(capture.job.id(),new byte[0]));
+                if (budget == 0 || server().isBlank()) { say("This server has no diagnostics channel."); return 0; }
+                if (mode.equals("off") && pending != null) {
+                    PacketDistributor.sendToServer(new Response(pending.id(),new byte[0]));
                     cancel();
                 }
                 choices.setProperty(server(),mode);
@@ -91,13 +95,14 @@ final class Client {
     }
 
     private static void cancel() {
+        pending = null;
         if (capture != null) capture.close();
         capture = null;
     }
 
     static void disconnect(ClientPlayerNetworkEvent.LoggingOut e) {
         cancel();
-        connected = false;
+        budget = 0;
         prompt = false;
     }
 
@@ -120,16 +125,29 @@ final class Client {
     static void frame(RenderFrameEvent.Pre e) {
         if (capture == null) return;
         if (!allowed()) { cancel(); return; }
-        if (capture.frame()) {
-            var done = capture;
-            cancel();
-            try {
-                PacketDistributor.sendToServer(new Response(done.job.id(),done.report()));
-                say("Report sent to " + server() + ".");
-            } catch (RuntimeException ex) {
-                say("Couldn't send this report.");
+        if (!capture.frame()) return;
+        var job = pending;
+        int limit = budget;
+        capture.close();
+        var metrics = capture.report();
+        capture = null;
+        // A long profile can contain thousands of distinct paths. Keep compression off the render thread.
+        CompletableFuture.supplyAsync(() -> {
+            try { return encode(metrics, limit); }
+            catch (IOException ex) { throw new CompletionException(ex); }
+        }).whenCompleteAsync((data, error) -> {
+            if (pending != job) return; // Cancelled or disconnected during encoding.
+            pending = null;
+            if (!allowed()) return;
+            if (error != null || data.length > limit) {
+                PacketDistributor.sendToServer(new Response(job.id(), new byte[0]));
+                say(error == null ? "Profile exceeds the server's packet limit. Try a shorter profile." : "Couldn't prepare this report.");
+                return;
             }
-        }
+            PacketDistributor.sendToServer(new Response(job.id(), data));
+            say("Report sent to " + server() + (job.profile() && limit == LEGACY_BYTES
+                ? ". This server only accepts the most common Java paths." : "."));
+        }, Minecraft.getInstance());
     }
 
     static void rendered(RenderFrameEvent.Post e) {
