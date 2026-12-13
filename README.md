@@ -85,8 +85,9 @@ The refresh is needed after any change to a file the index lists, including a co
 
 Relaunch Minecraft from your launcher to get Fractal’s Nemeses 0.20.0.
 
-- **Reprisal** still strips buffs. Its pulses stop at half a heart and spare your death save.
-  Get out of the red circle. Other damage, including Greater Spite, can still finish you.
+- **Reprisal can kill you.** Two mistimed melee hits against the same enemy can mark you.
+  Cross the red boundary within 1.5 seconds to avoid the first pulse and its buff purge.
+  Getting out after a pulse still cancels the remaining hits.
 - **Overreach** catches long melee hits. Lesser still pulls you in. Plain roots you for 0.8 seconds.
   Greater roots you for a second, then throws you toward the enemy at the other end of the second
   amber chain. Blink out during the root to break the chain. The five-second SNARED timer shows how
