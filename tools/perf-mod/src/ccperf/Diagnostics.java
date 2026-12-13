@@ -22,16 +22,24 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import io.netty.buffer.ByteBuf;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 import static net.minecraft.commands.Commands.*;
 
 @Mod("ccperf")
 public final class Diagnostics {
     static final Gson JSON = new Gson();
     static final int MAX_SECONDS = 120;
-    static final int MAX_BYTES = 30000; // serverbound custom payloads must fit in 32 KiB
+    static final int SAMPLE_MS = 13;
+    static final int MAX_PATH = 1800;
+    static final int LEGACY_BYTES = 30000;
+    // Leave room for framing below NeoForge's 2 MiB split threshold. Only profiles need compression.
+    static final int MAX_BYTES = 2 * 1024 * 1024 - 1024;
     static final Map<UUID,Pending> pending = new HashMap<>();
     record Pending(Request request, long start, int tick) {}
     record Request(long id, int seconds, boolean profile) implements CustomPacketPayload {
@@ -71,7 +79,8 @@ public final class Diagnostics {
     static void login(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && !p.isFakePlayer() && p.server.isDedicatedServer()
                 && p.connection.hasChannel(Request.TYPE))
-            PacketDistributor.sendToPlayer(p,new Request(0,0,false));
+            // A zero-duration request is the greeting. 1.0 clients ignore its id, 1.0 servers send zero.
+            PacketDistributor.sendToPlayer(p,new Request(MAX_BYTES,0,false));
     }
 
     static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
@@ -112,6 +121,57 @@ public final class Diagnostics {
         return sent;
     }
 
+    static int maxSamples(int seconds) {
+        return 1 + seconds * 1000 / SAMPLE_MS;
+    }
+
+    static byte[] encode(Metrics metrics, int budget) throws IOException {
+        if (metrics.stacks.isEmpty()) return JSON.toJson(metrics).getBytes(StandardCharsets.UTF_8);
+        metrics.stacks.sort(Comparator.comparingInt(Stack::count).reversed().thenComparing(Stack::path));
+        if (budget == LEGACY_BYTES) {
+            // Keep the old server usable while a pack update is rolling out. Never send it an oversized packet.
+            var paths = metrics.stacks;
+            if (paths.size() > 30) paths.subList(30, paths.size()).clear();
+            byte[] data = JSON.toJson(metrics).getBytes(StandardCharsets.UTF_8);
+            while (data.length > budget && !paths.isEmpty()) {
+                paths.removeLast();
+                data = JSON.toJson(metrics).getBytes(StandardCharsets.UTF_8);
+            }
+            return data;
+        }
+        var bytes = new ByteArrayOutputStream();
+        try (var writer = new OutputStreamWriter(new GZIPOutputStream(bytes), StandardCharsets.UTF_8)) {
+            JSON.toJson(metrics, writer);
+        }
+        return bytes.toByteArray();
+    }
+
+    static Metrics decode(byte[] data, Request request) throws IOException {
+        boolean compressed = data[0] == 0x1f;
+        int limit = maxSamples(request.seconds);
+        if (compressed) {
+            if (!request.profile) throw new IOException("Unexpected profile");
+            // Bound expansion by the sampling interval, UTF-8 path length and space for JSON and frame timings.
+            int maxJson = LEGACY_BYTES + limit * (3 * MAX_PATH + 32);
+            try (var in = new GZIPInputStream(new ByteArrayInputStream(data))) {
+                data = in.readNBytes(maxJson + 1);
+            }
+            if (data.length > maxJson) throw new IOException("Profile too large");
+        } else if (data.length > LEGACY_BYTES) throw new IOException("Uncompressed report too large");
+        var m = JSON.fromJson(new String(data, StandardCharsets.UTF_8), Metrics.class);
+        if (m.frames < 1 || m.timeline.isEmpty() || m.timeline.size() > MAX_SECONDS+1 || m.shaders.length() > 96
+                || m.samples < 0 || m.samples > (request.profile ? limit : 0)
+                || m.stacks.size() > (compressed ? m.samples : 30)) throw new IOException("Invalid report");
+        long saved = 0;
+        for (var stack : m.stacks) {
+            if (stack.count < 1 || stack.path.isEmpty() || stack.path.length() > MAX_PATH)
+                throw new IOException("Invalid stack");
+            saved += stack.count;
+        }
+        if (saved > m.samples || (compressed && saved != m.samples)) throw new IOException("Invalid sample count");
+        return m;
+    }
+
     static void receive(ServerPlayer player, Response response) {
         Pending job = pending.get(player.getUUID());
         if (job == null || job.request.id != response.id) return;
@@ -129,10 +189,7 @@ public final class Diagnostics {
         String file = job.start + "-" + player.getUUID() + ".json";
         CompletableFuture.runAsync(() -> {
             try {
-                var m = JSON.fromJson(new String(response.data, java.nio.charset.StandardCharsets.UTF_8), Metrics.class);
-                if (m.frames < 1 || m.timeline.isEmpty() || m.timeline.size() > MAX_SECONDS+1 || m.stacks.size() > 30
-                        || (!job.request.profile && !m.stacks.isEmpty()) || m.shaders.length() > 96
-                        || m.stacks.stream().anyMatch(s -> s.path.length() > 1800)) return;
+                var m = decode(response.data, job.request);
                 String json = JSON.toJson(new Report(job.start,name,job.request.seconds,job.request.profile,ping,
                     Math.round(10000.0*ticks/elapsed)/10.0,m));
                 Files.createDirectories(dir);

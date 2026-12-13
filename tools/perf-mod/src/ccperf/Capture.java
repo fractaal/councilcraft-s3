@@ -1,7 +1,6 @@
 package ccperf;
 
 import java.lang.management.ManagementFactory;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
 import net.minecraft.client.Minecraft;
@@ -10,7 +9,7 @@ import static org.lwjgl.opengl.GL33C.*;
 import static ccperf.Diagnostics.*;
 
 final class Capture {
-    final Request job;
+    private final long duration;
     private final Minecraft mc = Minecraft.getInstance();
     private final java.lang.management.ThreadMXBean threads = ManagementFactory.getThreadMXBean();
     private final List<java.lang.management.GarbageCollectorMXBean> collectors = ManagementFactory.getGarbageCollectorMXBeans();
@@ -27,11 +26,11 @@ final class Capture {
     private final ArrayDeque<Query> waiting = new ArrayDeque<>();
     private Query current;
     private final boolean gpu = GL.getCapabilities().OpenGL33;
-    private final ConcurrentHashMap<String,Integer> paths = new ConcurrentHashMap<>();
+    private final Map<String,Integer> paths = new HashMap<>();
     private ScheduledExecutorService sampler;
 
     Capture(Request job) {
-        this.job = job;
+        duration = TimeUnit.SECONDS.toNanos(job.seconds());
         if (job.profile()) {
             // Sample elapsed render-thread time, including waits. No source paths, arguments or other process data.
             Thread render = Thread.currentThread();
@@ -41,11 +40,11 @@ final class Capture {
                 StringJoiner path = new StringJoiner(" ← ");
                 for (int i=0; i<Math.min(16,trace.length); i++) {
                     String method = trace[i].getClassName().split("/",2)[0]+"."+trace[i].getMethodName();
-                    if (method.length()+path.length()>1700) break;
+                    if (method.length()+path.length()+3>MAX_PATH) break;
                     path.add(method);
                 }
-                if (path.length()>0) paths.merge(path.toString(),1,Integer::sum);
-            }, 0, 13, TimeUnit.MILLISECONDS);
+                paths.merge(path.length() == 0 ? "[no Java frames]" : path.toString(), 1, Integer::sum);
+            }, 0, SAMPLE_MS, TimeUnit.MILLISECONDS);
             sampler.schedule(sampler::shutdown,job.seconds(),TimeUnit.SECONDS);
         }
     }
@@ -79,7 +78,7 @@ final class Capture {
             if (!mc.isWindowActive()) background++;
         } else bucketStart=now;
         last=now; lastCpu=cpu;
-        boolean ended = now-start >= job.seconds()*1_000_000_000L && !durations.isEmpty();
+        boolean ended = now-start >= duration && !durations.isEmpty();
         if (bucketFrames>0 && (now-bucketStart>=1_000_000_000L || ended)) {
             long gc=gcTime();
             points.add(new Point((int)Math.ceil((now-start)/1e9),rate(bucketFrames,now-bucketStart),
@@ -104,7 +103,10 @@ final class Capture {
 
     static void delete(Query q) { glDeleteQueries(q.from); glDeleteQueries(q.to); }
     void close() {
-        if (sampler!=null) sampler.shutdownNow();
+        if (sampler!=null) {
+            sampler.shutdownNow();
+            sampler.close(); // Finish the in-flight stack walk before reading its map.
+        }
         if (current!=null) delete(current);
         waiting.forEach(Capture::delete);
     }
@@ -116,27 +118,21 @@ final class Capture {
         } catch (ReflectiveOperationException ex) { return "Unknown"; }
     }
 
-    byte[] report() {
+    Metrics report() {
         int n=durations.size();
         durations.sort(Long::compare);
         int slow=(n+99)/100;
         long time=durations.stream().mapToLong(Long::longValue).sum();
         long tail=durations.subList(n-slow,n).stream().mapToLong(Long::longValue).sum();
-        var top = new ArrayList<>(paths.entrySet().stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed())
-            .limit(30).map(e -> new Diagnostics.Stack(e.getValue(),e.getKey())).toList());
+        var stacks = new ArrayList<Diagnostics.Stack>(paths.size());
+        paths.forEach((path,count) -> stacks.add(new Diagnostics.Stack(count,path)));
         long bytes=allocated();
-        var m=new Metrics(n,rate(n,time),rate(slow,tail),avg(durations.get((int)Math.ceil(.95*n)-1),1),
+        return new Metrics(n,rate(n,time),rate(slow,tail),avg(durations.get((int)Math.ceil(.95*n)-1),1),
             avg(durations.get((int)Math.ceil(.99*n)-1),1),lastCpu<0?-1:avg(totalCpu,n),avg(totalGpu,gpuSamples),
             gpuSamples,avg(tickTime,ticks),heap(),(int)(Runtime.getRuntime().maxMemory()>>20),
             allocStart<0 || bytes<allocStart ? -1 : rate((bytes-allocStart)/1024,last-start)/1024,
             gcTime()-gcStart,gcCount()-pauses,mc.getWindow().getWidth(),mc.getWindow().getHeight(),
             mc.options.getEffectiveRenderDistance(),mc.options.framerateLimit().get(),mc.options.enableVsync().get(),
-            shader(),background,points,paths.values().stream().mapToInt(Integer::intValue).sum(),top);
-        byte[] result = JSON.toJson(m).getBytes(StandardCharsets.UTF_8);
-        while (result.length>MAX_BYTES && !top.isEmpty()) {
-            top.removeLast();
-            result=JSON.toJson(m).getBytes(StandardCharsets.UTF_8);
-        }
-        return result.length>MAX_BYTES ? new byte[0] : result;
+            shader(),background,points,paths.values().stream().mapToInt(Integer::intValue).sum(),stacks);
     }
 }
