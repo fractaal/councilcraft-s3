@@ -81,6 +81,23 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Escaping a fight (1.5.1+sky.46)
+
+Relaunch Minecraft from your launcher to get Fractal’s Nemeses 0.20.0.
+
+- **Reprisal** still strips buffs. Its pulses stop at half a heart and spare your death save.
+  Get out of the red circle. Other damage, including Greater Spite, can still finish you.
+- **Overreach** catches long melee hits. Lesser still pulls you in. Plain roots you for 0.8 seconds.
+  Greater roots you for a second, then throws you toward the enemy at the other end of the second
+  amber chain. Blink out during the root to break the chain. The five-second SNARED timer shows how
+  long you lose extra reach. You can move again sooner.
+- **Silencing** lets your first escape through. When the violet ring appears, you have a second to
+  break sight with the caster. Lesser seals the ability you just used for three seconds. Plain seals
+  teleports and dashes for three seconds. Greater also seals active spells and lasts four seconds.
+- **Echoing** can return a spectral copy of your arrow. The original shot resolves normally.
+  Move sideways when the copy launches or get behind cover. Greater aims ahead if you keep moving
+  in one direction.
+
 ## No Traits and Warded visibility (1.5.1+sky.45)
 
 Relaunch Minecraft from your launcher to get Fractal’s Nemeses 0.19.1.
