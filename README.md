@@ -80,6 +80,18 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## No Traits and Warded visibility (1.5.1+sky.44)
+
+Relaunch Minecraft from your launcher to get Fractal’s Nemeses 0.19.1.
+
+- **No Traits**. Use Popped Chorus Fruit on an Apothic Spawner to keep its future non-boss mobs
+  free of Nemeses traits. Use another Popped Chorus Fruit with Quartz in your offhand to reverse
+  it. The Quartz stays in your hand. No AI is a separate upgrade. Normal mob attacks, Champion
+  abilities, and loot still work.
+- **Warded**. Shields and other combat effects now draw on custom models, including Brutalfly.
+  When you aim at an active Greater ward, a small blue shield above your crosshair counts down
+  to the opening. It splits and turns gold while the ward is open. Spite can still reflect damage.
+
 ## Fractal’s Nemeses 0.19.0 (1.5.1+sky.43)
 
 Relaunch Minecraft from your launcher for this update. The red Reprisal ring gives you 1.5 seconds
