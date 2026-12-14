@@ -1,12 +1,12 @@
 name = "CouncilCraft Season 3"
 author = "fractal"
-version = "1.5.1+sky.46"
+version = "1.5.1+sky.47"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "78c904cd07f15d1d0593206c9d23ba1e8625ee2c5f1335dc99b2e8ed42e131a1"
+hash = "ced92e05bf76d0206840dfb7f3c61f8eaf2050512e11105da8b62f8253187f1d"
 
 [versions]
 minecraft = "1.21.1"
