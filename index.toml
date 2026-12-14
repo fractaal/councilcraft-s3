@@ -11623,7 +11623,7 @@ metafile = true
 
 [[files]]
 file = "mods/nemesis-0.21.0.jar"
-hash = "30bf9f87a26d58271d3601d53c03bbd09cbbe2c4a58dd1d2aaf3b9f4c68ea845"
+hash = "255c0e9e5df0d5e78d7cf472e01aae36a711bb3edf8d141126545227f687df87"
 
 [[files]]
 file = "mods/neosync.pw.toml"

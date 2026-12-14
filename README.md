@@ -88,10 +88,10 @@ Relaunch Minecraft through your launcher for Fractal’s Nemeses 0.21.0.
 - **Every Nemeses boss has Greater Overreach.** Each also gets Greater Echoing, Gluttonous or Usurping.
 - Land a damaging projectile from outside melee range and watch for the amber chain. You have half a
   second to duck behind cover or blink before the pull starts. Greater can pull you toward a second
-  enemy. Look for the second chain to see where you're headed.
+  enemy. Once the pull begins, walking and jumping are locked. You can still blink.
 - On arrival Plain roots you for one second and Greater for two. Long melee hits still root you
   immediately, with the Greater throw at the end. You can attack or blink while rooted.
-  SNARED shows how long the reach penalty lasts. The root ends sooner.
+  SNARED ends as soon as you can move. Reduced Reach lasts five seconds.
 
 ## Escaping a fight (1.5.1+sky.46)
 
