@@ -81,7 +81,7 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
-## Overreach catches ranged attacks (1.5.1+sky.47)
+## Ranged Overreach and combat timing (1.5.1+sky.47)
 
 Relaunch Minecraft through your launcher for Fractal’s Nemeses 0.21.0.
 
@@ -92,6 +92,13 @@ Relaunch Minecraft through your launcher for Fractal’s Nemeses 0.21.0.
 - On arrival Plain roots you for one second and Greater for two. Long melee hits still root you
   immediately, with the Greater throw at the end. You can attack or blink while rooted.
   SNARED ends as soon as you can move. Reduced Reach lasts five seconds.
+- **SAPPED** means Health Siphon is holding some of your max HP. It drains 3%, 4% or 5% per second
+  for five seconds. A damaging melee or projectile hit on the caster interrupts its charge or drain.
+  The caster keeps what it already took. Other siphons and Parasitic keep working.
+- **Reprisal** spreads the combined damage of your mistimed hits across six rising pulses.
+  Leaving the red ring before the first 1.5 seconds still avoids all six.
+- **Greater Stalwart** releases a violet Overload wave after 0.8 seconds. It travels 64 blocks in
+  two seconds. Jump as the wave reaches you.
 
 ## Escaping a fight (1.5.1+sky.46)
 
