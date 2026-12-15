@@ -81,6 +81,10 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Frame Tweaks (1.5.1+sky.48)
+
+Prism installs [CouncilCraft Frame Tweaks](tools/frametweaks-mod/README.md) on your next launch. It reduces repeated work when the client updates mobs, checks relics and draws changing text. It also limits overlapping boiler hisses to one pair per side per burst. Busy boilers may sound quieter. To restore all four pairs, open Mods → CouncilCraft Frame Tweaks → Config, turn off `limitBoilerHisses` and rejoin the world. No server restart is needed.
+
 ## Ranged Overreach and combat timing (1.5.1+sky.47)
 
 Relaunch Minecraft through your launcher for Fractal’s Nemeses 0.21.0.

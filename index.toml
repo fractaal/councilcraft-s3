@@ -10744,6 +10744,10 @@ hash = "6d937e4bbf525c3d446fb1fc37cc9909a5a5cbecbd4f4451872bf94dbc06d986"
 metafile = true
 
 [[files]]
+file = "mods/frametweaks-0.1.0.jar"
+hash = "f8b625866515dbf1b4f1fdb8005560575e04f0f2d0bead2c63a18b545b31e88c"
+
+[[files]]
 file = "mods/friends-and-foes-forge.pw.toml"
 hash = "3e3f571c6895e35244fb2b5dd400398a119e86d0ca85bce330533accfee3ea37"
 metafile = true

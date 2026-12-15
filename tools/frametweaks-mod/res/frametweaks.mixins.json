@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "frametweaks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BoilerDataMixin",
+    "StatusEffectRegistryMixin",
+    "InstrumentPickupMixin",
+    "RelicSlotsMixin",
+    "EmojiMixin",
+    "EmojiFontHelperMixin"
+  ],
+  "injectors": {"defaultRequire": 1}
+}

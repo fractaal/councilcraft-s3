@@ -1,0 +1,11 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="frametweaks"
+version="0.1.0"
+displayName="CouncilCraft Frame Tweaks"
+description="Client performance fixes for CouncilCraft Season 3."
+displayTest="IGNORE_ALL_VERSION"
+[[mixins]]
+config="frametweaks.mixins.json"
