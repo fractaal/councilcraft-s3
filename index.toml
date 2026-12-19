@@ -5369,6 +5369,10 @@ file = "config/immersive_melodies.json"
 hash = "fc6e24ad3a8a6900ed474e60033aca4d0da4fc95acadbab9fbd73b5b8ce9c5aa"
 
 [[files]]
+file = "config/immersive_seasons.json"
+hash = "f3bf4616a9ab831c861f08178d9144821b5d19fc0d147b596930dec3d5ed9bae"
+
+[[files]]
 file = "config/incontrol-server.toml"
 hash = "3e6efcad6e8fc9714583efa0771c386698f2f147d16b91319fa334a5ad5703a9"
 
@@ -6373,6 +6377,14 @@ file = "config/saturn-optimizations.toml"
 hash = "4e71aa46661b461100c7f71fc134213a167ab2b2c9fc5d8f20d46feeb48077b6"
 
 [[files]]
+file = "config/sereneseasons/fertility.toml"
+hash = "ea50be5b839e485a3386bf7d15dc184586a6cbafd6c5b05d7b56c062192bacfe"
+
+[[files]]
+file = "config/sereneseasons/seasons.toml"
+hash = "ad4e4f59d7e0a7855dcc9a9ec04505d9896819dd13b9513571fc80daf77a320d"
+
+[[files]]
 file = "config/serilum/collective.json"
 hash = "a101c878b5d9c898eac6e6a05c8ad21d0fd3e2424685ddb90fbc0ed0195f0543"
 
@@ -6583,6 +6595,14 @@ hash = "6429fa187dfd63b807f8416ecf5992b2c68523fd08ea13326904845b764c8c57"
 [[files]]
 file = "config/smoothchunk.json"
 hash = "5f85b2c857c2561cf720745f724d20befce7bb58732083259a798263c0af99f2"
+
+[[files]]
+file = "config/snowrealmagic-common.yaml"
+hash = "3aa2dba38435b4b780aac28fd78871226d94fbf720192671345fe3030ca8a307"
+
+[[files]]
+file = "config/snowyspirit-common.toml"
+hash = "e39da48205540f0b90b45222e53a1722bcc89d7e0ece5e9b77760f45e6f2f3f9"
 
 [[files]]
 file = "config/sodium-mixins.properties"
@@ -10600,11 +10620,6 @@ hash = "a245469cf91e7f3c8aec3b0f5ad3d79b1846ac0696543f892b426faea5f91cab"
 metafile = true
 
 [[files]]
-file = "mods/everlasting-winter.pw.toml"
-hash = "3591f6ad8067a71314360fe4eff2b6f8e3e8481a526c03371bfde1b704b3aeec"
-metafile = true
-
-[[files]]
 file = "mods/excessive-utilities.pw.toml"
 hash = "bb9804c78e2d41a76d6532c6f9c2e556c1fea7ee058da23d687ff92743ef0550"
 metafile = true
@@ -10883,6 +10898,11 @@ hash = "d8f856eb2c5f3ca239896452c4bae65f17d3dd042b3fca15b6ba65fe47cfe555"
 metafile = true
 
 [[files]]
+file = "mods/glitchcore.pw.toml"
+hash = "5b5e46ef607e371d2bfef0addbc8f8a365f11cdfb62db0de23ae88c2bab10c43"
+metafile = true
+
+[[files]]
 file = "mods/globalpacks.pw.toml"
 hash = "a7f2ae8ea415e95ce1a3518b66edcaf124d8903ff9101d07331f7fec92b3400f"
 metafile = true
@@ -11005,6 +11025,16 @@ metafile = true
 [[files]]
 file = "mods/immersive-melodies.pw.toml"
 hash = "ba3f520344bc43b437b03e4d0fbbcbffd5225850ed4e3d5ea1d4e8d9b339b506"
+metafile = true
+
+[[files]]
+file = "mods/immersive-seasons-create.pw.toml"
+hash = "773b744cd50b8b621022c0621fee5514691727f7fe3e3f19a505c2e698b795f8"
+metafile = true
+
+[[files]]
+file = "mods/immersive-seasons.pw.toml"
+hash = "7bde0a28a06412b92aae04b59c1e46850692fab180d75d3254984eeff1f325ee"
 metafile = true
 
 [[files]]
@@ -11997,6 +12027,11 @@ metafile = true
 [[files]]
 file = "mods/searchables.pw.toml"
 hash = "b62e1a32d2d6a18ea848f58d629f9caf5565a90495de33cdfbebd041c735c07b"
+metafile = true
+
+[[files]]
+file = "mods/serene-seasons.pw.toml"
+hash = "bcaac076ac981463ee57b7469430e5fb7ff99f8e2387681e7ac737ca5d22596b"
 metafile = true
 
 [[files]]

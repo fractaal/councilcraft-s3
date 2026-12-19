@@ -1,0 +1,8 @@
+name = "Immersive Seasons Create"
+filename = "immersive_seasons_create-1.0.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/CerealCamera/Immersive-Seasons-Create/releases/download/1.0.0%2B1.21.1/immersive_seasons_create-1.0.0.jar"
+hash-format = "sha512"
+hash = "916ba8c3acbf204c62e8fe3a9498285ba89f85f519837b6a8731a227c45170b83cccce1625faa731d80d360db2359a0b5d8e927f7024727fdcadcde044056450"

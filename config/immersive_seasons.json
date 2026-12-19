@@ -1,0 +1,13 @@
+{
+  "minChunksToProcessPerTick": 1,
+  "maxChunksToProcessPerTick": 10,
+  "maxUnsimulatedChunksToUpdatePerTick": 2,
+  "unsimulatedChunkUpdateThreshold": 0.05,
+  "recalculateLoadedChunks": false,
+  "snowUnderLeaves": true,
+  "strictReplacement": false,
+  "isBiomeBlacklist": true,
+  "biomeBlacklist": [],
+  "isBlockBlacklist": true,
+  "blockBlacklist": []
+}
