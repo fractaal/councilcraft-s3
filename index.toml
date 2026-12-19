@@ -10600,6 +10600,11 @@ hash = "a245469cf91e7f3c8aec3b0f5ad3d79b1846ac0696543f892b426faea5f91cab"
 metafile = true
 
 [[files]]
+file = "mods/everlasting-winter.pw.toml"
+hash = "3591f6ad8067a71314360fe4eff2b6f8e3e8481a526c03371bfde1b704b3aeec"
+metafile = true
+
+[[files]]
 file = "mods/excessive-utilities.pw.toml"
 hash = "bb9804c78e2d41a76d6532c6f9c2e556c1fea7ee058da23d687ff92743ef0550"
 metafile = true
@@ -12121,6 +12126,16 @@ metafile = true
 [[files]]
 file = "mods/smithing-template-viewer.pw.toml"
 hash = "9e930b76e46b79d19eaa144af83dd31fbabfb2e27cd5695b2bdb528468688618"
+metafile = true
+
+[[files]]
+file = "mods/snow-real-magic.pw.toml"
+hash = "c09cc4b83d52938810fceac9846465fb5d01b00ebd5b4c06652a16364f2ead1f"
+metafile = true
+
+[[files]]
+file = "mods/snowy-spirit.pw.toml"
+hash = "1d9ef15e8c3b7286af92705ce6d09d7dea9402cf99978bb6667f27e4dd6a6632"
 metafile = true
 
 [[files]]
