@@ -81,6 +81,20 @@ The refresh is needed after any change to a file the index lists, including a co
 - **Midgame update (1.5.1+sky.36)** adds Antarchy, Bosses of Mass Destruction, Born in Chaos, The Bumblezone, Champions Unofficial, Allthemodium (with All the Ores), Oritech: Productive Bees and Thaumaturge. TechKeeper's champion combat settings and XP apply. Champions use the ordinary bag system with no additional bag rolls. Integrated API provides oversized structure blocks. Remove Structure Expansion on both sides because the mods conflict. The operator command `/structure clean` goes away. Apply `defaultconfigs/champions-server.toml` to the existing world's `serverconfig` when installing and include the Aero Champions datapack.
 - **Heavier Weapons must be on the server before clients get it.** Its hitstop packet channel is required, so a client with the mod can't join a server without it. The server decides hitstop lengths from its own `config/heavier_weapons.properties`, so copy the pack's version there too.
 
+## Recipe lists released after JEI loads (1.5.1+sky.53, 2026-12-31)
+
+Client only; the server needs nothing. While JEI loads, it reads every recipe's ingredients, and ModernFix caches each
+one's list of matching items. In this pack that leaves about 204,000 lists (2.5 million item stacks) that Java kept for
+over half an hour, because nothing reads them again. Memory Tweaks now lets go of any burst of
+10,000 or more lists made between two ticks, which is what JEI's loading looks like, a minute after it was made.
+ModernFix builds a list again when a recipe page asks for it.
+
+Measured with the full pack in a lab client at 7 GB, option off (on an earlier build of the change) and on, after a
+full collection: 4,562 to 4,176 MiB of live heap. The memory comes back at a later garbage collection, not at once.
+Going through the lists took at most 1.2 ms a tick. There is no matched comparison of frame rate. To turn it off, set
+`releaseIngredientLists = false` in `config/memtweaks-client.toml`. The check for which lists are cleared and when is
+`tools/memtweaks-mod/test/run-burst-check.sh`.
+
 ## Nemesis reunions (1.5.1+sky.49)
 
 Relaunch the pack after the server updates. Nemeses 0.22.0 can also connect before the restart. A rival you defeated or one that killed you can hunt you down later. When you spot it, only you get the camera close-up. Nearby players can see the subtitles and hear it speak. Space or Enter finishes a line or advances the scene. Attacking the rival interrupts the introduction.

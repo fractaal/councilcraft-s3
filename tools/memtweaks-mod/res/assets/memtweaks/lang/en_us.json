@@ -15,6 +15,8 @@
   "memtweaks.configuration.lazyModelFileEntries.tooltip": "Stops a loop over the model file list from parsing every model file in the game. Turn off if axolotl bucket items show the missing model.",
   "memtweaks.configuration.trustEmfFolderListing": "Trust EMF Folder Listing",
   "memtweaks.configuration.trustEmfFolderListing.tooltip": "Entity Model Features no longer asks every mod pack about model files its own folder listing didn't find. Turn off if a custom entity model from a resource pack stops showing.",
+  "memtweaks.configuration.releaseIngredientLists": "Release Recipe Ingredient Lists",
+  "memtweaks.configuration.releaseIngredientLists.tooltip": "Lets go of the item lists cached for recipe ingredients a minute after JEI has loaded, about 0.4 GB. They are built again when needed.",
   "memtweaks.configuration.startupBanner": "Startup Banner",
   "memtweaks.configuration.startupBanner.tooltip": "Shows the fractalWARP banner on the first loading screen, and how long the start took on the menu for a few seconds afterwards, when the pack's startup agent is active."
 }

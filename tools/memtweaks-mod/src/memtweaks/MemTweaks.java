@@ -45,6 +45,7 @@ public final class MemTweaks {
     static final ModConfigSpec.BooleanValue LAZY_MODEL_FILE_ENTRIES;
     static final ModConfigSpec.BooleanValue TRUST_EMF_FOLDER_LISTING;
     static final ModConfigSpec.BooleanValue JEI_IMBUE_LOWEST_LEVEL_ONLY;
+    static final ModConfigSpec.BooleanValue RELEASE_INGREDIENT_LISTS;
     static final ModConfigSpec.BooleanValue STARTUP_BANNER;
 
     static {
@@ -105,6 +106,11 @@ public final class MemTweaks {
                 "and JEI keeps all of it in memory (about 175 MB in this pack). This lists each spell once, at its lowest level.",
                 "Looking up a higher-level scroll or imbued item no longer finds the Imbue page. Applies when you next join a world.")
                 .define("jeiImbueLowestLevelOnly", true);
+        RELEASE_INGREDIENT_LISTS = b.comment(
+                "While JEI loads, ModernFix caches the list of matching items for every recipe ingredient (about 0.4 GB in",
+                "this pack), and Java can keep the unused lists for over half an hour. This lets go of them a minute after",
+                "JEI has loaded. ModernFix builds a list again when something asks for it.")
+                .define("releaseIngredientLists", true);
         STARTUP_BANNER = b.comment(
                 "Shows \"fractalWARP STARTUP BOOST 9000 ACTIVE\" on the first loading screen, and how long the start took on",
                 "the menu for a few seconds afterwards, when the pack's startup agent (mods/startupfix) is active.",
@@ -122,6 +128,7 @@ public final class MemTweaks {
         NeoForge.EVENT_BUS.addListener(MemTweaks::onWorldJoin);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) -> StartupBanner.renderStat(e.getGuiGraphics()));
         modBus.addListener(MemTweaks::onRegisterReloadListeners);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> IngredientLists.tick());
     }
 
     /**
@@ -274,6 +281,19 @@ public final class MemTweaks {
         } catch (RuntimeException e) {
             return true;
         }
+    }
+
+    /** Called from the ModernFix hook. Before the config has loaded, the default (on) applies. */
+    public static boolean releaseIngredientLists() {
+        try {
+            return RELEASE_INGREDIENT_LISTS.get();
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    static void logIngredientLists(int released) {
+        LOG.info("Ingredient lists: let go of {} that JEI's loading left in ModernFix's cache", released);
     }
 
     public static void logLowVramPack() {
